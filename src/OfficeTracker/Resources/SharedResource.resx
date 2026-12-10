@@ -268,7 +268,7 @@
     <value>Office ratio (%)</value>
   </data>
   <data name="Rules.RatioHint" xml:space="preserve">
-    <value>Share of working days to spend in the office. The announcement sets 35%.</value>
+    <value>Share of working days to spend in the office, for example 35%.</value>
   </data>
   <data name="Rules.Tolerance" xml:space="preserve">
     <value>Rounding tolerance</value>

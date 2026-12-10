@@ -110,7 +110,7 @@
     {
         _year = SupportedYears.Clamp(year);
         _confirmDelete = null;
-        _holidays = await SettingsService.GetHolidaysAsync(year);
+        _holidays = await SettingsService.GetHolidaysAsync(_year);
     }
 
     private void Edit(PublicHoliday holiday)

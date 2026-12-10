@@ -28,7 +28,6 @@ public static partial class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITrackerRepository, TrackerRepository>();
-        services.AddScoped<MonthlySummaryService>();
         services.AddScoped<YearlySummaryService>();
         services.AddScoped<MonthViewService>();
         services.AddScoped<DayEntryService>();
