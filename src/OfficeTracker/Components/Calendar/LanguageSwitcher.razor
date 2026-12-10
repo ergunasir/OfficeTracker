@@ -1,0 +1,24 @@
+@using System.Globalization
+@using OfficeTracker.Localization
+@inject NavigationManager Navigation
+
+@* Plain links with a full page load: the circuit picks up the new culture only on a fresh request. *@
+<nav class="lang" aria-label="@L["Nav.Language"]">
+    @foreach (var culture in Cultures.Supported)
+    {
+        var active = string.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, culture, StringComparison.OrdinalIgnoreCase);
+        <a href="@Href(culture)"
+           data-enhance-nav="false"
+           class="@(active ? "active" : null)"
+           aria-current="@(active ? "true" : null)"
+           hreflang="@culture">@culture.ToUpperInvariant()</a>
+    }
+</nav>
+
+@code {
+    private string Href(string culture)
+    {
+        var returnUrl = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        return $"/culture/{culture}?returnUrl={Uri.EscapeDataString(returnUrl)}";
+    }
+}

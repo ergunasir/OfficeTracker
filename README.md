@@ -1,0 +1,83 @@
+# OfficeTracker
+
+A small personal app for planning and tracking office days under a hybrid work policy
+(for example, "35% of the month's working days in the office").
+
+## Stack
+
+- .NET 10 (LTS), Blazor Server
+- PostgreSQL 18 in its own container; application data never lives inside the app image
+- EF Core 10 with Npgsql
+- StyleCop.Analyzers and `.editorconfig`, enforced at build time (warnings are errors)
+
+## Run
+
+```bash
+cp .env.example .env   # then set POSTGRES_PASSWORD
+docker compose up -d --build
+```
+
+- App: <http://office.localhost> (port 80; `*.localhost` resolves to this machine)
+- Health: <http://office.localhost/health>
+- Database: `127.0.0.1:5434` (loopback only), data in the `officetracker-pgdata` volume
+
+## Local development
+
+```bash
+docker compose up -d db
+dotnet run --project src/OfficeTracker
+```
+
+`appsettings.Development.json` points to the database on `localhost:5434`.
+Override the password with `dotnet user-secrets` if yours differs from the default.
+
+## Tests
+
+```bash
+dotnet test
+```
+
+xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`).
+
+## How the target is calculated
+
+```text
+working days = weekdays − public holidays   (half-day holidays count 0.5)
+base days    = working days − annual leave − sick leave   (both configurable)
+target       = base days × office ratio, rounded up unless the fraction is below the tolerance
+```
+
+With the defaults (35%, tolerance 0.1): 23 working days → 8.05 → **8**; 18 base days → 6.3 → **7**.
+Official public holidays for 2026–2035 are seeded from the Diyanet "Resmi Tatiller" lists; no external
+holiday service is called. Holidays can be edited on the settings page.
+
+## Languages
+
+The UI ships in English and Turkish. The language comes from the `TR | EN` switch (stored in a
+cookie), otherwise from the browser's `Accept-Language`, falling back to English.
+
+- Strings: `src/OfficeTracker/Resources/SharedResource.resx` (English) and `SharedResource.<culture>.resx`
+- Add a language: add `SharedResource.<culture>.resx`, then add the culture to `Localization/Cultures.cs`
+  and to `SatelliteResourceLanguages` in the project file
+- `LocalizationTests` fail when a key is missing in any language, placeholders differ, or code uses an unknown key
+
+Holiday names are data, not UI text, and are shown as stored.
+
+## Migrations
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Name> -p src/OfficeTracker -o Infrastructure/Persistence/Migrations
+```
+
+Pending migrations are applied when the app starts.
+
+## Project layout
+
+```text
+src/OfficeTracker/
+  Domain/          entities and rules
+  Application/     use cases (summary calculation, suggestions)
+  Infrastructure/  EF Core, persistence
+  Components/      Blazor UI
+```

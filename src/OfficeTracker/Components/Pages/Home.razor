@@ -1,0 +1,193 @@
+@page "/"
+@page "/{Year:int}/{Month:int}"
+@rendermode InteractiveServer
+@using OfficeTracker.Application.Calendar
+@using OfficeTracker.Application.Entries
+@using OfficeTracker.Application.Planning
+@using OfficeTracker.Application.Summaries
+@using OfficeTracker.Domain
+@inject MonthViewService MonthViews
+@inject YearlySummaryService YearSummaries
+@inject DayEntryService DayEntries
+@inject NavigationManager Navigation
+
+<PageTitle>@L["App.Title"] · @Labels.Month(L, _year, _month)</PageTitle>
+
+<main class="shell">
+    <header class="bar">
+        <span class="brand">@L["App.Title"]</span>
+        <nav class="month-nav" aria-label="@L["Nav.MonthSelection"]">
+            <a class="icon-btn" href="@MonthHref(-1)" aria-label="@L["Nav.PreviousMonth"]">‹</a>
+            <h1>@Labels.Month(L, _year, _month)</h1>
+            <a class="icon-btn" href="@MonthHref(1)" aria-label="@L["Nav.NextMonth"]">›</a>
+        </nav>
+        <div class="actions">
+            <a class="text-btn @(IsCurrentMonth ? "hidden" : null)" href="/">@L["Nav.Today"]</a>
+            <a class="icon-btn settings-link" href="/settings" aria-label="@L["Nav.Settings"]" title="@L["Nav.Settings"]">⚙</a>
+            <LanguageSwitcher />
+        </div>
+    </header>
+
+    @if (_error is not null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+
+    @if (_view is null || _yearSummary is null)
+    {
+        <p class="muted">@L["Common.Loading"]</p>
+    }
+    else
+    {
+        <div class="layout">
+            <section class="calendar">
+                <MonthGrid Weeks="_view.Weeks" Suggested="_suggested" OnDaySelected="Select" />
+            </section>
+            <aside class="month-side">
+                <SummaryCard Summary="_view.Summary"
+                             CanSuggest="CanSuggest"
+                             Suggested="_suggested"
+                             Busy="_saving"
+                             OnSuggest="StartSuggesting"
+                             OnAccept="AcceptSuggestionAsync"
+                             OnCancel="() => _suggested = null" />
+            </aside>
+            <aside class="year-side">
+                <YearCard Summary="_yearSummary" CurrentMonth="_month" Today="MonthViews.Today" />
+            </aside>
+        </div>
+    }
+
+    @if (_selected is not null)
+    {
+        <DayPicker Day="_selected" Busy="_saving" OnPick="SaveAsync" OnClose="() => _selected = null" />
+    }
+</main>
+
+@code {
+    private MonthView? _view;
+    private YearlySummary? _yearSummary;
+    private CalendarDay? _selected;
+    private HashSet<DateOnly>? _suggested;
+    private bool _saving;
+    private string? _error;
+    private int _year;
+    private int _month;
+
+    [Parameter]
+    public int? Year { get; set; }
+
+    [Parameter]
+    public int? Month { get; set; }
+
+    private bool CanSuggest =>
+        _view is not null
+        && _view.Summary.RemainingDays > 0
+        && _view.Weeks.SelectMany(w => w.Days).Any(PlanSuggester.IsCandidate);
+
+    private bool IsCurrentMonth => MonthLinks.IsCurrent(_year, _month, MonthViews.Today);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var today = MonthViews.Today;
+        var valid = Year is >= 2000 and <= 2100 && Month is >= 1 and <= 12;
+        _year = valid ? Year!.Value : today.Year;
+        _month = valid ? Month!.Value : today.Month;
+
+        // The current month is always shown at the bare root, so /2026/12 in December becomes /.
+        if (Year is not null && IsCurrentMonth)
+        {
+            Navigation.NavigateTo("/", replace: true);
+            return;
+        }
+
+        _selected = null;
+        _suggested = null;
+        _error = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _view = await MonthViews.GetAsync(_year, _month);
+        _yearSummary = await YearSummaries.GetAsync(_year);
+    }
+
+    private void Select(CalendarDay day)
+    {
+        _error = null;
+
+        // While suggesting, a click adds or removes a free day instead of opening the picker.
+        if (_suggested is not null)
+        {
+            if (PlanSuggester.IsCandidate(day) && !_suggested.Remove(day.Date))
+            {
+                _suggested.Add(day.Date);
+            }
+
+            return;
+        }
+
+        _selected = day;
+    }
+
+    private void StartSuggesting()
+    {
+        _error = null;
+        _suggested = [.. PlanSuggester.Suggest(_view!)];
+    }
+
+    private async Task AcceptSuggestionAsync()
+    {
+        if (_suggested is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            await DayEntries.SetStatusesAsync(_suggested.Order(), DayStatus.Office);
+            _suggested = null;
+        }
+        catch (DayNotMarkableException ex)
+        {
+            _error = Labels.Error(L, ex.Reason);
+        }
+        finally
+        {
+            _saving = false;
+            await LoadAsync();
+        }
+    }
+
+    private async Task SaveAsync(DayStatus status)
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            await DayEntries.SetStatusAsync(_selected.Date, status);
+            _selected = null;
+            await LoadAsync();
+        }
+        catch (DayNotMarkableException ex)
+        {
+            _error = Labels.Error(L, ex.Reason);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private string MonthHref(int offset)
+    {
+        var target = new DateOnly(_year, _month, 1).AddMonths(offset);
+        return MonthLinks.Href(target.Year, target.Month, MonthViews.Today);
+    }
+}

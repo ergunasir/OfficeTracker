@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Title" xml:space="preserve">
+    <value>Office Tracker</value>
+  </data>
+  <data name="Nav.MonthSelection" xml:space="preserve">
+    <value>Month selection</value>
+  </data>
+  <data name="Nav.PreviousMonth" xml:space="preserve">
+    <value>Previous month</value>
+  </data>
+  <data name="Nav.NextMonth" xml:space="preserve">
+    <value>Next month</value>
+  </data>
+  <data name="Nav.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Nav.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Status.Office" xml:space="preserve">
+    <value>Office</value>
+  </data>
+  <data name="Status.Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Status.AnnualLeave" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="Status.SickLeave" xml:space="preserve">
+    <value>Sick leave</value>
+  </data>
+  <data name="Calendar.Grid" xml:space="preserve">
+    <value>Month calendar</value>
+  </data>
+  <data name="Calendar.WeekNumber" xml:space="preserve">
+    <value>Wk</value>
+  </data>
+  <data name="Calendar.WeekNumberHint" xml:space="preserve">
+    <value>Week of the month / week of the year (ISO)</value>
+  </data>
+  <data name="Calendar.WeekNumberTitle" xml:space="preserve">
+    <value>Week {0} of the month · week {1} of the year</value>
+  </data>
+  <data name="Calendar.WeekOffice" xml:space="preserve">
+    <value>Office</value>
+  </data>
+  <data name="Calendar.WeekOfficeHint" xml:space="preserve">
+    <value>Office days marked in this week</value>
+  </data>
+  <data name="Calendar.WeekDays.One" xml:space="preserve">
+    <value>day</value>
+  </data>
+  <data name="Calendar.WeekDays.Other" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="Calendar.WeekTotal.One" xml:space="preserve">
+    <value>1 office day this week</value>
+  </data>
+  <data name="Calendar.WeekTotal.Other" xml:space="preserve">
+    <value>{0} office days this week</value>
+  </data>
+  <data name="Calendar.Holiday" xml:space="preserve">
+    <value>Holiday</value>
+  </data>
+  <data name="Calendar.HalfDay" xml:space="preserve">
+    <value>½ eve</value>
+  </data>
+  <data name="Calendar.HalfDayNote" xml:space="preserve">
+    <value>{0} (half day)</value>
+  </data>
+  <data name="Calendar.Suggested" xml:space="preserve">
+    <value>Suggested</value>
+  </data>
+  <data name="Calendar.DefaultHome" xml:space="preserve">
+    <value>default: home</value>
+  </data>
+  <data name="Suggest.Button" xml:space="preserve">
+    <value>Spread the remaining days</value>
+  </data>
+  <data name="Suggest.Count.One" xml:space="preserve">
+    <value>1 office day suggested</value>
+  </data>
+  <data name="Suggest.Count.Other" xml:space="preserve">
+    <value>{0} office days suggested</value>
+  </data>
+  <data name="Suggest.Short.One" xml:space="preserve">
+    <value>1 more day is needed for the target.</value>
+  </data>
+  <data name="Suggest.Short.Other" xml:space="preserve">
+    <value>{0} more days are needed for the target.</value>
+  </data>
+  <data name="Suggest.Hint" xml:space="preserve">
+    <value>Click a free day in the calendar to add or remove it.</value>
+  </data>
+  <data name="Suggest.Accept" xml:space="preserve">
+    <value>Save as planned</value>
+  </data>
+  <data name="Suggest.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Legend.PublicHoliday" xml:space="preserve">
+    <value>Public holiday</value>
+  </data>
+  <data name="Legend.Planned" xml:space="preserve">
+    <value>Planned (upcoming)</value>
+  </data>
+  <data name="Summary.ProjectedRatio" xml:space="preserve">
+    <value>Projected ratio</value>
+  </data>
+  <data name="Summary.WorkingDays" xml:space="preserve">
+    <value>Working days</value>
+  </data>
+  <data name="Summary.Leave" xml:space="preserve">
+    <value>Leave + sick leave</value>
+  </data>
+  <data name="Summary.BaseDays" xml:space="preserve">
+    <value>Base days</value>
+  </data>
+  <data name="Summary.Target" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Summary.Attended" xml:space="preserve">
+    <value>Attended</value>
+  </data>
+  <data name="Summary.Planned" xml:space="preserve">
+    <value>Planned</value>
+  </data>
+  <data name="Summary.Remaining" xml:space="preserve">
+    <value>Remaining</value>
+  </data>
+  <data name="Summary.Available" xml:space="preserve">
+    <value>Available days</value>
+  </data>
+  <data name="Year.Title" xml:space="preserve">
+    <value>{0} at a glance</value>
+  </data>
+  <data name="Year.Attended" xml:space="preserve">
+    <value>Office days so far</value>
+  </data>
+  <data name="Year.Target" xml:space="preserve">
+    <value>Year target</value>
+  </data>
+  <data name="Year.AchievedMonths" xml:space="preserve">
+    <value>Months on target</value>
+  </data>
+  <data name="Year.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Year.NotTracked" xml:space="preserve">
+    <value>No month of this year is tracked.</value>
+  </data>
+  <data name="Year.Months" xml:space="preserve">
+    <value>Months of the year</value>
+  </data>
+  <data name="Year.MonthTitle" xml:space="preserve">
+    <value>{0}: {1} attended, {2} planned, target {3} ({4})</value>
+  </data>
+  <data name="Year.MonthNotTracked" xml:space="preserve">
+    <value>{0}: not tracked</value>
+  </data>
+  <data name="Progress.NotTracked" xml:space="preserve">
+    <value>not tracked</value>
+  </data>
+  <data name="Progress.Achieved" xml:space="preserve">
+    <value>target met</value>
+  </data>
+  <data name="Progress.Missed" xml:space="preserve">
+    <value>target missed</value>
+  </data>
+  <data name="Progress.Open" xml:space="preserve">
+    <value>in progress</value>
+  </data>
+  <data name="Summary.NotTrackedNote" xml:space="preserve">
+    <value>Months before the tracking start date are not counted.</value>
+  </data>
+  <data name="Headline.Achieved" xml:space="preserve">
+    <value>Target reached</value>
+  </data>
+  <data name="Headline.OnTrack" xml:space="preserve">
+    <value>On track with your plan</value>
+  </data>
+  <data name="Headline.NeedsPlanning.One" xml:space="preserve">
+    <value>Plan 1 more day</value>
+  </data>
+  <data name="Headline.NeedsPlanning.Other" xml:space="preserve">
+    <value>Plan {0} more days</value>
+  </data>
+  <data name="Headline.Missed.One" xml:space="preserve">
+    <value>1 day short of the target</value>
+  </data>
+  <data name="Headline.Missed.Other" xml:space="preserve">
+    <value>{0} days short of the target</value>
+  </data>
+  <data name="Headline.Unreachable" xml:space="preserve">
+    <value>Out of reach: {0} needed, {1} available</value>
+  </data>
+  <data name="Headline.NotTracked" xml:space="preserve">
+    <value>Not tracked this month</value>
+  </data>
+  <data name="Ring.Label" xml:space="preserve">
+    <value>{0} attended, {1} planned, target {2}</value>
+  </data>
+  <data name="Ring.Attended" xml:space="preserve">
+    <value>{0} attended</value>
+  </data>
+  <data name="Error.Weekend" xml:space="preserve">
+    <value>Weekends cannot be marked.</value>
+  </data>
+  <data name="Error.Holiday" xml:space="preserve">
+    <value>Public holidays cannot be marked.</value>
+  </data>
+  <data name="Error.BeforeTrackingStart" xml:space="preserve">
+    <value>Days before the tracking start date cannot be marked.</value>
+  </data>
+  <data name="Format.LongDate" xml:space="preserve">
+    <value>dddd, MMMM d</value>
+  </data>
+  <data name="Format.Month" xml:space="preserve">
+    <value>MMMM yyyy</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings.Back" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="Rules.Title" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Rules.Ratio" xml:space="preserve">
+    <value>Office ratio (%)</value>
+  </data>
+  <data name="Rules.RatioHint" xml:space="preserve">
+    <value>Share of working days to spend in the office. The announcement sets 35%.</value>
+  </data>
+  <data name="Rules.Tolerance" xml:space="preserve">
+    <value>Rounding tolerance</value>
+  </data>
+  <data name="Rules.ToleranceHint" xml:space="preserve">
+    <value>Targets round up unless the fraction is below this. With 0.1, 8.05 becomes 8 and 6.3 becomes 7.</value>
+  </data>
+  <data name="Rules.ExcludeLeave" xml:space="preserve">
+    <value>Take annual leave off the base</value>
+  </data>
+  <data name="Rules.ExcludeSick" xml:space="preserve">
+    <value>Take sick leave off the base</value>
+  </data>
+  <data name="Rules.Start" xml:space="preserve">
+    <value>Tracking start</value>
+  </data>
+  <data name="Rules.StartHint" xml:space="preserve">
+    <value>Days before this date are not counted.</value>
+  </data>
+  <data name="Holidays.Title" xml:space="preserve">
+    <value>Public holidays</value>
+  </data>
+  <data name="Holidays.YearNav" xml:space="preserve">
+    <value>Holiday year</value>
+  </data>
+  <data name="Holidays.PreviousYear" xml:space="preserve">
+    <value>Previous year</value>
+  </data>
+  <data name="Holidays.NextYear" xml:space="preserve">
+    <value>Next year</value>
+  </data>
+  <data name="Holidays.Empty" xml:space="preserve">
+    <value>No holidays in {0}.</value>
+  </data>
+  <data name="Holidays.ProvisionalNote.One" xml:space="preserve">
+    <value>1 date is not official yet; check it against the official calendar.</value>
+  </data>
+  <data name="Holidays.ProvisionalNote.Other" xml:space="preserve">
+    <value>{0} dates are not official yet; check them against the official calendar.</value>
+  </data>
+  <data name="Holidays.HalfDay" xml:space="preserve">
+    <value>½ day</value>
+  </data>
+  <data name="Holidays.Provisional" xml:space="preserve">
+    <value>not official</value>
+  </data>
+  <data name="Holidays.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Holidays.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Holidays.ConfirmDelete" xml:space="preserve">
+    <value>Yes, delete</value>
+  </data>
+  <data name="Holidays.AddTitle" xml:space="preserve">
+    <value>Add a holiday</value>
+  </data>
+  <data name="Holidays.EditTitle" xml:space="preserve">
+    <value>Edit holiday</value>
+  </data>
+  <data name="Holidays.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Holidays.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Holidays.IsHalfDay" xml:space="preserve">
+    <value>Half day (eve)</value>
+  </data>
+  <data name="Holidays.IsProvisional" xml:space="preserve">
+    <value>Date not official yet</value>
+  </data>
+  <data name="Holidays.DateRequired" xml:space="preserve">
+    <value>Pick a date.</value>
+  </data>
+  <data name="Holidays.Saved" xml:space="preserve">
+    <value>Holiday saved.</value>
+  </data>
+  <data name="Holidays.Deleted" xml:space="preserve">
+    <value>Holiday deleted.</value>
+  </data>
+  <data name="SettingsError.RatioOutOfRange" xml:space="preserve">
+    <value>The office ratio must be above 0% and at most 100%.</value>
+  </data>
+  <data name="SettingsError.ToleranceOutOfRange" xml:space="preserve">
+    <value>The tolerance must be at least 0 and below 1.</value>
+  </data>
+  <data name="SettingsError.HolidayNameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="SettingsError.HolidayNameTooLong" xml:space="preserve">
+    <value>The name can be at most 100 characters.</value>
+  </data>
+  <data name="SettingsError.HolidayDateTaken" xml:space="preserve">
+    <value>There is already a holiday on that date.</value>
+  </data>
+  <data name="Backup.Title" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Backup.DownloadHint" xml:space="preserve">
+    <value>Downloads every marked day, holiday and setting as a JSON file.</value>
+  </data>
+  <data name="Backup.Download" xml:space="preserve">
+    <value>Download backup</value>
+  </data>
+  <data name="Backup.Restore" xml:space="preserve">
+    <value>Restore from a backup</value>
+  </data>
+  <data name="Backup.Summary" xml:space="preserve">
+    <value>Backup from {0}: {1} marked days, {2} holidays.</value>
+  </data>
+  <data name="Backup.Warning" xml:space="preserve">
+    <value>Restoring replaces all current days, holidays and settings with this file. Download a backup of the current data first if you may need it.</value>
+  </data>
+  <data name="Backup.Confirm" xml:space="preserve">
+    <value>Replace my data</value>
+  </data>
+  <data name="Backup.Restored" xml:space="preserve">
+    <value>Backup restored.</value>
+  </data>
+  <data name="BackupError.InvalidJson" xml:space="preserve">
+    <value>The file is not a valid backup (unreadable JSON).</value>
+  </data>
+  <data name="BackupError.UnknownFormat" xml:space="preserve">
+    <value>This file is not an Office Tracker backup.</value>
+  </data>
+  <data name="BackupError.UnsupportedVersion" xml:space="preserve">
+    <value>This backup was made by a different version of the app.</value>
+  </data>
+  <data name="BackupError.DuplicateDate" xml:space="preserve">
+    <value>The backup has the same date twice.</value>
+  </data>
+  <data name="BackupError.InvalidValue" xml:space="preserve">
+    <value>The backup has a missing or invalid value.</value>
+  </data>
+  <data name="BackupError.TooLarge" xml:space="preserve">
+    <value>The file is too large (limit 1 MB).</value>
+  </data>
+  <data name="Layout.UnhandledError" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="Layout.Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFound.Text" xml:space="preserve">
+    <value>The page you are looking for does not exist.</value>
+  </data>
+  <data name="NotFound.Back" xml:space="preserve">
+    <value>Back to the calendar</value>
+  </data>
+  <data name="ErrorPage.Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorPage.Text" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="ErrorPage.RequestId" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="Reconnect.Rejoining" xml:space="preserve">
+    <value>Rejoining the server…</value>
+  </data>
+  <data name="Reconnect.RetryIn" xml:space="preserve">
+    <value>Rejoin failed… trying again in {0} seconds.</value>
+  </data>
+  <data name="Reconnect.Failed" xml:space="preserve">
+    <value>Failed to rejoin. Please retry or reload the page.</value>
+  </data>
+  <data name="Reconnect.Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Reconnect.Paused" xml:space="preserve">
+    <value>The session has been paused by the server.</value>
+  </data>
+  <data name="Reconnect.ResumeFailed" xml:space="preserve">
+    <value>Failed to resume the session. Please retry or reload the page.</value>
+  </data>
+  <data name="Reconnect.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+</root>

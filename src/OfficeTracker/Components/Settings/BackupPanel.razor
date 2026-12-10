@@ -1,0 +1,88 @@
+@using OfficeTracker.Application.Backup
+@inject BackupService Backups
+
+<section class="card backup" aria-labelledby="backup-title">
+    <h2 id="backup-title">@L["Backup.Title"]</h2>
+
+    <p class="hint">@L["Backup.DownloadHint"]</p>
+    @* A plain link: the endpoint returns a file, so enhanced navigation must not intercept it. *@
+    <a class="text-btn primary" href="/backup" download data-enhance-nav="false">@L["Backup.Download"]</a>
+
+    <h3>@L["Backup.Restore"]</h3>
+    <InputFile @key="_inputKey" OnChange="LoadAsync" accept=".json,application/json" />
+
+    @if (_pending is not null)
+    {
+        <div class="restore">
+            <p>@L["Backup.Summary", _pending.ExportedAt.ToString("g", System.Globalization.CultureInfo.CurrentCulture), _pending.Entries.Count, _pending.Holidays.Count]</p>
+            <p class="notice warn">@L["Backup.Warning"]</p>
+            <div class="form-actions">
+                <button type="button" class="text-btn danger" disabled="@_busy" @onclick="RestoreAsync">@L["Backup.Confirm"]</button>
+                <button type="button" class="text-btn" disabled="@_busy" @onclick="Reset">@L["Common.Cancel"]</button>
+            </div>
+        </div>
+    }
+
+    <Notice Text="@_notice" IsError="_noticeIsError" />
+</section>
+
+@code {
+    private BackupDocument? _pending;
+    private bool _busy;
+    private string? _notice;
+    private bool _noticeIsError;
+    private int _inputKey;
+
+    private async Task LoadAsync(InputFileChangeEventArgs e)
+    {
+        _pending = null;
+        _notice = null;
+        try
+        {
+            if (e.File.Size > BackupService.MaxFileBytes)
+            {
+                throw new BackupException(BackupError.TooLarge);
+            }
+
+            await using var upload = e.File.OpenReadStream(BackupService.MaxFileBytes);
+            using var buffer = new MemoryStream();
+            await upload.CopyToAsync(buffer);
+            buffer.Position = 0;
+            _pending = await BackupService.ParseAsync(buffer);
+        }
+        catch (BackupException ex)
+        {
+            (_notice, _noticeIsError) = (L[$"BackupError.{ex.Error}"], true);
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (_pending is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await Backups.RestoreAsync(_pending);
+            Reset();
+            (_notice, _noticeIsError) = (L["Backup.Restored"], false);
+        }
+        catch (BackupException ex)
+        {
+            (_notice, _noticeIsError) = (L[$"BackupError.{ex.Error}"], true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Reset()
+    {
+        _pending = null;
+        _inputKey++;
+    }
+}

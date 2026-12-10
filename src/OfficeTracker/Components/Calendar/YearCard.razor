@@ -1,0 +1,84 @@
+@using System.Globalization
+@using OfficeTracker.Application.Summaries
+
+<section class="year" aria-labelledby="year-title">
+    <h2 id="year-title">@L["Year.Title", Summary.Year]</h2>
+
+    @if (Summary.IsTracked)
+    {
+        <dl class="figures">
+            <dt>@L["Year.Attended"]</dt>
+            <dd class="strong">@Summary.AttendedDays</dd>
+            <dt>@L["Summary.Planned"]</dt>
+            <dd>@Summary.PlannedDays</dd>
+            <dt>@L["Year.Target"]</dt>
+            <dd>@Summary.Target</dd>
+            <dt>@L["Year.AchievedMonths"]</dt>
+            <dd>@Summary.AchievedMonths / @TrackedMonths</dd>
+        </dl>
+
+        <div class="progress" role="img"
+             aria-label="@L["Ring.Label", Summary.AttendedDays, Summary.PlannedDays, Summary.Target]">
+            <span class="attended" style="width: @Width(Summary.AttendedRatio)"></span>
+            <span class="planned" style="width: @Width(Summary.ProjectedRatio - Summary.AttendedRatio)"></span>
+        </div>
+        <p class="muted small">
+            @L["Year.Completed"] <strong>@Labels.Percent(Summary.AttendedRatio)</strong>
+            · @L["Summary.ProjectedRatio"] <strong>@Labels.Percent(Summary.ProjectedRatio)</strong>
+        </p>
+    }
+    else
+    {
+        <p class="muted small">@L["Year.NotTracked"]</p>
+    }
+
+    <ol class="months" aria-label="@L["Year.Months"]">
+        @foreach (var month in Summary.Months)
+        {
+            var summary = month.Summary;
+            <li>
+                <a class="month @Labels.ProgressCss(month.Progress) @(summary.Month == CurrentMonth ? "current" : null)"
+                   href="@MonthLinks.Href(Summary.Year, summary.Month, Today)"
+                   aria-current="@(summary.Month == CurrentMonth ? "page" : null)"
+                   title="@MonthTitle(month)">
+                    <span class="name">@Labels.MonthAbbreviation(summary.Month)</span>
+                    <span class="value">@MonthValue(month)</span>
+                </a>
+            </li>
+        }
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public YearlySummary Summary { get; set; } = default!;
+
+    /// <summary>Gets or sets the month shown in the calendar, highlighted in the strip.</summary>
+    [Parameter]
+    public int CurrentMonth { get; set; }
+
+    /// <summary>Gets or sets today's date, used to link the current month to the bare root.</summary>
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    private int TrackedMonths => Summary.Months.Count(m => m.Summary.IsTracked);
+
+    // Inline styles must use invariant formatting: "12,5%" is not valid CSS.
+    private static string Width(decimal ratio) =>
+        (Math.Clamp(ratio, 0m, 1m) * 100m).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    private static string MonthValue(YearMonth month) => month.Progress switch
+    {
+        MonthProgress.NotTracked => "–",
+        MonthProgress.Achieved => $"✓ {month.Summary.AttendedDays}",
+        _ => $"{month.Summary.AttendedDays}/{month.Summary.Target}",
+    };
+
+    private string MonthTitle(YearMonth month)
+    {
+        var name = Labels.Month(L, Summary.Year, month.Summary.Month);
+        return month.Progress == MonthProgress.NotTracked
+            ? L["Year.MonthNotTracked", name]
+            : L["Year.MonthTitle", name, month.Summary.AttendedDays, month.Summary.PlannedDays, month.Summary.Target, L[$"Progress.{month.Progress}"]];
+    }
+}

@@ -1,0 +1,166 @@
+.grid {
+  display: grid;
+  grid-template-columns: 40px repeat(5, minmax(0, 1fr)) 56px;
+  gap: 6px;
+}
+
+.head {
+  padding: 4px 0 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.blank { min-height: 72px; }
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.day:hover:not(:disabled) {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+  transform: translateY(-1px);
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--office);
+  outline-offset: 2px;
+}
+
+.num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  min-height: 1.1em;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* An unmarked Friday: home by default, shown quietly so it does not read as a mark. */
+.day.default-home .tag { color: var(--muted); font-weight: 500; font-style: italic; }
+
+.day.office { background: var(--office); border-color: var(--office); color: #fff; }
+.day.office.future { background: var(--office-soft); border: 1px dashed var(--office); color: var(--office-ink); }
+.day.leave { background: var(--leave-soft); border-color: var(--leave); color: var(--leave-ink); }
+.day.sick { background: var(--sick-soft); border-color: var(--sick); color: var(--sick-ink); }
+
+.day.half:not(.office):not(.leave):not(.sick) {
+  background: linear-gradient(135deg, var(--surface) 50%, var(--holiday) 50%);
+}
+
+.day.holiday,
+.day.untracked {
+  cursor: default;
+  background: var(--holiday);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.day.untracked { opacity: 0.45; }
+
+.day.today { box-shadow: 0 0 0 2px var(--text) inset; }
+
+/* Suggestion mode: suggested days stand out, days that cannot be suggested fade back. */
+.day.suggested {
+  background: repeating-linear-gradient(135deg, var(--office-soft) 0 6px, var(--surface) 6px 12px);
+  border: 2px dashed var(--office);
+  color: var(--office-ink);
+}
+
+.grid.suggesting .day:not(.suggested):not(.candidate) { opacity: 0.55; }
+.grid.suggesting .day.candidate { border-style: dashed; }
+
+.head.week,
+.head.week-no { cursor: help; }
+
+/* Week of the month on top, ISO week of the year below it. */
+div.week-no:not(.head) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-no .iso { font-size: 0.7rem; font-weight: 500; opacity: 0.7; }
+
+.week-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--muted);
+  line-height: 1.1;
+}
+
+.week-total .count {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-total .unit { font-size: 0.7rem; }
+
+.week-total.has { background: var(--office-soft); color: var(--office-ink); }
+.week-total.with-suggested { outline: 2px dashed var(--office); outline-offset: -2px; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.legend li { display: flex; align-items: center; gap: 6px; }
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.dot.office { background: var(--office); }
+.dot.planned { background: var(--office-soft); border: 1px dashed var(--office); }
+.dot.leave { background: var(--leave-soft); border: 1px solid var(--leave); }
+.dot.sick { background: var(--sick-soft); border: 1px solid var(--sick); }
+.dot.holiday { background: var(--holiday); }
+.dot.suggested { background: var(--office-soft); border: 2px dashed var(--office); }
+
+@media (max-width: 520px) {
+  .grid { gap: 4px; grid-template-columns: 26px repeat(5, minmax(0, 1fr)) 40px; }
+  .head.week-no { font-size: 0.6rem; }
+  .week-no { font-size: 0.7rem; }
+  .week-no .iso { font-size: 0.6rem; }
+  .head.week { font-size: 0.65rem; }
+  .week-total .unit { font-size: 0.6rem; }
+  .day { min-height: 56px; padding: 6px; border-radius: 10px; }
+  .blank { min-height: 56px; }
+  .tag { font-size: 0.65rem; }
+}

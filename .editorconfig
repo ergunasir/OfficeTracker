@@ -1,0 +1,47 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,props,csproj,slnx,razor,css,js}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:warning
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+
+# Naming is checked by StyleCop only; turn off the IDE's and ReSharper's own naming checks.
+dotnet_diagnostic.IDE1006.severity = none
+resharper_inconsistent_naming_highlighting = none
+
+# StyleCop rules turned off for this project.
+dotnet_diagnostic.SA1101.severity = none   # prefix local calls with this
+dotnet_diagnostic.SA1309.severity = none   # field names must not begin with underscore
+dotnet_diagnostic.SA1633.severity = none   # file header required
+dotnet_diagnostic.SA1200.severity = none   # using directives inside namespace
+dotnet_diagnostic.SA1600.severity = suggestion  # every element documented
+dotnet_diagnostic.CS1591.severity = none   # missing XML comment for publicly visible type
+
+# Tests use Method_Scenario_Result names and need no XML docs.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.SA1600.severity = none
+
+# Generated Blazor/EF code.
+[**/Migrations/*.cs]
+generated_code = true

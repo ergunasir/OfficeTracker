@@ -1,0 +1,32 @@
+.ring {
+  width: 140px;
+  height: 140px;
+  flex: none;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dasharray 0.4s ease;
+}
+
+.track { stroke: var(--border); }
+.planned { stroke: var(--office-soft); }
+.attended { stroke: var(--office); }
+
+.value {
+  fill: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}

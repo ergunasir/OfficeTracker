@@ -1,0 +1,173 @@
+@using OfficeTracker.Application.Settings
+@using OfficeTracker.Domain
+@inject SettingsService SettingsService
+@inject TimeProvider Clock
+
+<section class="card holidays" aria-labelledby="holidays-title">
+    <div class="card-head">
+        <h2 id="holidays-title">@L["Holidays.Title"]</h2>
+        <nav class="year-nav" aria-label="@L["Holidays.YearNav"]">
+            <button type="button" class="icon-btn" aria-label="@L["Holidays.PreviousYear"]" @onclick="() => ShowYearAsync(_year - 1)">‹</button>
+            <strong>@_year</strong>
+            <button type="button" class="icon-btn" aria-label="@L["Holidays.NextYear"]" @onclick="() => ShowYearAsync(_year + 1)">›</button>
+        </nav>
+    </div>
+
+    @if (_holidays.Count(h => h.IsProvisional) is var provisional and > 0)
+    {
+        <p class="notice warn">@Labels.Plural(L, "Holidays.ProvisionalNote", provisional)</p>
+    }
+
+    @if (_holidays.Count == 0)
+    {
+        <p class="muted">@L["Holidays.Empty", _year]</p>
+    }
+    else
+    {
+        <ul class="holiday-list">
+            @foreach (var holiday in _holidays)
+            {
+                <li class="@(holiday.Date == _editing ? "editing" : null)">
+                    <span class="date">@Labels.LongDate(L, holiday.Date)</span>
+                    <span class="name">
+                        @holiday.Name
+                        @if (holiday.IsHalfDay)
+                        {
+                            <span class="badge">@L["Holidays.HalfDay"]</span>
+                        }
+                        @if (holiday.IsProvisional)
+                        {
+                            <span class="badge warn">@L["Holidays.Provisional"]</span>
+                        }
+                    </span>
+                    <span class="row-actions">
+                        @if (_confirmDelete == holiday.Date)
+                        {
+                            <button type="button" class="link danger" @onclick="() => DeleteAsync(holiday.Date)">@L["Holidays.ConfirmDelete"]</button>
+                            <button type="button" class="link" @onclick="() => _confirmDelete = null">@L["Common.Cancel"]</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="link" @onclick="() => Edit(holiday)">@L["Holidays.Edit"]</button>
+                            <button type="button" class="link danger" @onclick="() => _confirmDelete = holiday.Date">@L["Holidays.Delete"]</button>
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+
+    <form class="holiday-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <h3>@(_editing is null ? L["Holidays.AddTitle"] : L["Holidays.EditTitle"])</h3>
+        <div class="form-row">
+            <label class="field">
+                <span>@L["Holidays.Date"]</span>
+                <input type="date" @bind="_date" />
+            </label>
+            <label class="field grow">
+                <span>@L["Holidays.Name"]</span>
+                <input type="text" maxlength="@SettingsService.MaxHolidayNameLength" @bind="_name" />
+            </label>
+        </div>
+        <label class="check">
+            <input type="checkbox" @bind="_halfDay" />
+            <span>@L["Holidays.IsHalfDay"]</span>
+        </label>
+        <label class="check">
+            <input type="checkbox" @bind="_provisional" />
+            <span>@L["Holidays.IsProvisional"]</span>
+        </label>
+
+        <Notice Text="@_notice" IsError="_noticeIsError" />
+
+        <div class="form-actions">
+            <button type="submit" class="text-btn primary" disabled="@_saving">@L["Common.Save"]</button>
+            @if (_editing is not null)
+            {
+                <button type="button" class="text-btn" @onclick="ResetForm">@L["Common.Cancel"]</button>
+            }
+        </div>
+    </form>
+</section>
+
+@code {
+    private int _year;
+    private IReadOnlyList<PublicHoliday> _holidays = [];
+    private DateOnly? _editing;
+    private DateOnly? _confirmDelete;
+    private DateOnly? _date;
+    private string _name = string.Empty;
+    private bool _halfDay;
+    private bool _provisional;
+    private bool _saving;
+    private string? _notice;
+    private bool _noticeIsError;
+
+    protected override async Task OnInitializedAsync() =>
+        await ShowYearAsync(DateOnly.FromDateTime(Clock.GetLocalNow().DateTime).Year);
+
+    private async Task ShowYearAsync(int year)
+    {
+        _year = year;
+        _confirmDelete = null;
+        _holidays = await SettingsService.GetHolidaysAsync(year);
+    }
+
+    private void Edit(PublicHoliday holiday)
+    {
+        _editing = holiday.Date;
+        _date = holiday.Date;
+        _name = holiday.Name;
+        _halfDay = holiday.IsHalfDay;
+        _provisional = holiday.IsProvisional;
+        _notice = null;
+    }
+
+    private void ResetForm()
+    {
+        _editing = null;
+        _date = null;
+        _name = string.Empty;
+        _halfDay = false;
+        _provisional = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_date is not { } date)
+        {
+            (_notice, _noticeIsError) = (L["Holidays.DateRequired"], true);
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            var holiday = new PublicHoliday { Date = date, Name = _name, IsHalfDay = _halfDay, IsProvisional = _provisional };
+            await SettingsService.SaveHolidayAsync(holiday, _editing);
+            ResetForm();
+            (_notice, _noticeIsError) = (L["Holidays.Saved"], false);
+            await ShowYearAsync(date.Year);
+        }
+        catch (SettingsValidationException ex)
+        {
+            (_notice, _noticeIsError) = (L[$"SettingsError.{ex.Error}"], true);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(DateOnly date)
+    {
+        await SettingsService.DeleteHolidayAsync(date);
+        if (_editing == date)
+        {
+            ResetForm();
+        }
+
+        (_notice, _noticeIsError) = (L["Holidays.Deleted"], false);
+        await ShowYearAsync(_year);
+    }
+}

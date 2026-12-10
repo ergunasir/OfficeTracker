@@ -1,0 +1,126 @@
+using Microsoft.EntityFrameworkCore;
+using OfficeTracker.Application;
+using OfficeTracker.Domain;
+
+namespace OfficeTracker.Infrastructure.Persistence;
+
+internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext> dbFactory) : ITrackerRepository
+{
+    public async Task<IReadOnlyList<DayEntry>> GetEntriesAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db.DayEntries.AsNoTracking()
+            .Where(e => e.Date >= firstDay && e.Date <= lastDay)
+            .OrderBy(e => e.Date)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<PublicHoliday>> GetHolidaysAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db.PublicHolidays.AsNoTracking()
+            .Where(h => h.Date >= firstDay && h.Date <= lastDay)
+            .OrderBy(h => h.Date)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<TrackerSettings> GetSettingsAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db.Settings.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? new TrackerSettings();
+    }
+
+    public async Task SaveEntryAsync(DayEntry entry, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var existing = await db.DayEntries.FindAsync([entry.Date], cancellationToken);
+        if (existing is null)
+        {
+            db.DayEntries.Add(entry);
+        }
+        else
+        {
+            existing.Status = entry.Status;
+            existing.Note = entry.Note;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await db.DayEntries.Where(e => e.Date == day).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task SaveSettingsAsync(TrackerSettings settings, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        settings.Id = TrackerSettings.SingletonId;
+        db.Settings.Update(settings);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SaveHolidayAsync(PublicHoliday holiday, DateOnly? previousDate, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(holiday);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        if (previousDate is { } previous && previous != holiday.Date)
+        {
+            await db.PublicHolidays.Where(h => h.Date == previous).ExecuteDeleteAsync(cancellationToken);
+        }
+
+        var existing = await db.PublicHolidays.FindAsync([holiday.Date], cancellationToken);
+        if (existing is null)
+        {
+            db.PublicHolidays.Add(holiday);
+        }
+        else
+        {
+            existing.Name = holiday.Name;
+            existing.IsHalfDay = holiday.IsHalfDay;
+            existing.IsProvisional = holiday.IsProvisional;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await db.PublicHolidays.Where(h => h.Date == day).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task ReplaceAllAsync(
+        TrackerSettings settings,
+        IReadOnlyCollection<PublicHoliday> holidays,
+        IReadOnlyCollection<DayEntry> entries,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(holidays);
+        ArgumentNullException.ThrowIfNull(entries);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        await db.DayEntries.ExecuteDeleteAsync(cancellationToken);
+        await db.PublicHolidays.ExecuteDeleteAsync(cancellationToken);
+
+        settings.Id = TrackerSettings.SingletonId;
+        db.Settings.Update(settings);
+        db.PublicHolidays.AddRange(holidays);
+        db.DayEntries.AddRange(entries);
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+}

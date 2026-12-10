@@ -1,0 +1,103 @@
+@using System.Globalization
+@using OfficeTracker.Application.Settings
+@using OfficeTracker.Domain
+@inject SettingsService SettingsService
+
+<section class="card rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">@L["Rules.Title"]</h2>
+
+    @if (_loaded)
+    {
+        <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+            <label class="field">
+                <span>@L["Rules.Ratio"]</span>
+                <input type="number" min="1" max="100" step="0.1" @bind="_ratioPercent" />
+                <small class="hint">@L["Rules.RatioHint"]</small>
+            </label>
+
+            <label class="field">
+                <span>@L["Rules.Tolerance"]</span>
+                <input type="number" min="0" max="0.99" step="0.01" @bind="_tolerance" />
+                <small class="hint">@L["Rules.ToleranceHint"]</small>
+            </label>
+
+            <label class="check">
+                <input type="checkbox" @bind="_excludeLeave" />
+                <span>@L["Rules.ExcludeLeave"]</span>
+            </label>
+
+            <label class="check">
+                <input type="checkbox" @bind="_excludeSick" />
+                <span>@L["Rules.ExcludeSick"]</span>
+            </label>
+
+            <label class="field">
+                <span>@L["Rules.Start"]</span>
+                <input type="date" @bind="_start" />
+                <small class="hint">@L["Rules.StartHint"]</small>
+            </label>
+
+            <Notice Text="@_notice" IsError="_noticeIsError" />
+
+            <div class="form-actions">
+                <button type="submit" class="text-btn primary" disabled="@_saving">@L["Common.Save"]</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="muted">@L["Common.Loading"]</p>
+    }
+</section>
+
+@code {
+    private bool _loaded;
+    private bool _saving;
+    private decimal _ratioPercent;
+    private decimal _tolerance;
+    private bool _excludeLeave;
+    private bool _excludeSick;
+    private DateOnly _start;
+    private string? _notice;
+    private bool _noticeIsError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var settings = await SettingsService.GetSettingsAsync();
+        _ratioPercent = TrimZeros(settings.OfficeRatio * 100m);
+        _tolerance = TrimZeros(settings.RoundingTolerance);
+        _excludeLeave = settings.ExcludeAnnualLeaveFromBase;
+        _excludeSick = settings.ExcludeSickLeaveFromBase;
+        _start = settings.TrackingStartDate;
+        _loaded = true;
+    }
+
+    // The database keeps three decimals (0.350); show 35 and 0.1 instead of 35.000 and 0.100.
+    private static decimal TrimZeros(decimal value) =>
+        decimal.Parse(value.ToString("0.###", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        try
+        {
+            await SettingsService.SaveSettingsAsync(new TrackerSettings
+            {
+                OfficeRatio = Math.Round(_ratioPercent / 100m, 3),
+                RoundingTolerance = Math.Round(_tolerance, 3),
+                ExcludeAnnualLeaveFromBase = _excludeLeave,
+                ExcludeSickLeaveFromBase = _excludeSick,
+                TrackingStartDate = _start,
+            });
+            (_notice, _noticeIsError) = (L["Settings.Saved"], false);
+        }
+        catch (SettingsValidationException ex)
+        {
+            (_notice, _noticeIsError) = (L[$"SettingsError.{ex.Error}"], true);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

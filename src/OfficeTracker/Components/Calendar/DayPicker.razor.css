@@ -1,0 +1,74 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  z-index: 11;
+  left: 50%;
+  top: 50%;
+  width: min(360px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.sheet h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.sheet .muted { margin: 0; font-size: 0.85rem; }
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.option {
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option.selected { border-color: var(--text); }
+.option.office { background: var(--office); border-color: var(--office); color: #fff; }
+.option.office.selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--office); }
+.option.leave { background: var(--leave-soft); color: var(--leave-ink); }
+.option.sick { background: var(--sick-soft); color: var(--sick-ink); }
+.option.leave.selected { border-color: var(--leave); }
+.option.sick.selected { border-color: var(--sick); }
+
+.close {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .sheet {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    transform: translateX(-50%);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

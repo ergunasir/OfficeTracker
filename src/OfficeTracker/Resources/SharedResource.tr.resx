@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Title" xml:space="preserve">
+    <value>Ofis Takip</value>
+  </data>
+  <data name="Nav.MonthSelection" xml:space="preserve">
+    <value>Ay seçimi</value>
+  </data>
+  <data name="Nav.PreviousMonth" xml:space="preserve">
+    <value>Önceki ay</value>
+  </data>
+  <data name="Nav.NextMonth" xml:space="preserve">
+    <value>Sonraki ay</value>
+  </data>
+  <data name="Nav.Today" xml:space="preserve">
+    <value>Bugün</value>
+  </data>
+  <data name="Nav.Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Status.Office" xml:space="preserve">
+    <value>Ofis</value>
+  </data>
+  <data name="Status.Home" xml:space="preserve">
+    <value>Ev</value>
+  </data>
+  <data name="Status.AnnualLeave" xml:space="preserve">
+    <value>İzin</value>
+  </data>
+  <data name="Status.SickLeave" xml:space="preserve">
+    <value>Rapor</value>
+  </data>
+  <data name="Calendar.Grid" xml:space="preserve">
+    <value>Ay takvimi</value>
+  </data>
+  <data name="Calendar.WeekNumber" xml:space="preserve">
+    <value>Hf</value>
+  </data>
+  <data name="Calendar.WeekNumberHint" xml:space="preserve">
+    <value>Ayın haftası / yılın haftası (ISO)</value>
+  </data>
+  <data name="Calendar.WeekNumberTitle" xml:space="preserve">
+    <value>Ayın {0}. haftası · yılın {1}. haftası</value>
+  </data>
+  <data name="Calendar.WeekOffice" xml:space="preserve">
+    <value>Ofis</value>
+  </data>
+  <data name="Calendar.WeekOfficeHint" xml:space="preserve">
+    <value>O hafta işaretlenen ofis günü sayısı</value>
+  </data>
+  <data name="Calendar.WeekDays.One" xml:space="preserve">
+    <value>gün</value>
+  </data>
+  <data name="Calendar.WeekDays.Other" xml:space="preserve">
+    <value>gün</value>
+  </data>
+  <data name="Calendar.WeekTotal.One" xml:space="preserve">
+    <value>Bu hafta 1 ofis günü</value>
+  </data>
+  <data name="Calendar.WeekTotal.Other" xml:space="preserve">
+    <value>Bu hafta {0} ofis günü</value>
+  </data>
+  <data name="Calendar.Holiday" xml:space="preserve">
+    <value>Tatil</value>
+  </data>
+  <data name="Calendar.HalfDay" xml:space="preserve">
+    <value>½ arife</value>
+  </data>
+  <data name="Calendar.HalfDayNote" xml:space="preserve">
+    <value>{0} (yarım gün)</value>
+  </data>
+  <data name="Calendar.Suggested" xml:space="preserve">
+    <value>Öneri</value>
+  </data>
+  <data name="Calendar.DefaultHome" xml:space="preserve">
+    <value>varsayılan: ev</value>
+  </data>
+  <data name="Suggest.Button" xml:space="preserve">
+    <value>Kalanı dağıt</value>
+  </data>
+  <data name="Suggest.Count.One" xml:space="preserve">
+    <value>1 ofis günü önerildi</value>
+  </data>
+  <data name="Suggest.Count.Other" xml:space="preserve">
+    <value>{0} ofis günü önerildi</value>
+  </data>
+  <data name="Suggest.Short.One" xml:space="preserve">
+    <value>Hedef için 1 gün daha gerekiyor.</value>
+  </data>
+  <data name="Suggest.Short.Other" xml:space="preserve">
+    <value>Hedef için {0} gün daha gerekiyor.</value>
+  </data>
+  <data name="Suggest.Hint" xml:space="preserve">
+    <value>Takvimde boş bir güne tıklayarak öneriye ekleyip çıkarabilirsin.</value>
+  </data>
+  <data name="Suggest.Accept" xml:space="preserve">
+    <value>Planlı olarak kaydet</value>
+  </data>
+  <data name="Suggest.Cancel" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Legend.PublicHoliday" xml:space="preserve">
+    <value>Resmi tatil</value>
+  </data>
+  <data name="Legend.Planned" xml:space="preserve">
+    <value>Planlı (ileri tarih)</value>
+  </data>
+  <data name="Summary.ProjectedRatio" xml:space="preserve">
+    <value>Öngörülen oran</value>
+  </data>
+  <data name="Summary.WorkingDays" xml:space="preserve">
+    <value>İş günü</value>
+  </data>
+  <data name="Summary.Leave" xml:space="preserve">
+    <value>İzin + rapor</value>
+  </data>
+  <data name="Summary.BaseDays" xml:space="preserve">
+    <value>Taban</value>
+  </data>
+  <data name="Summary.Target" xml:space="preserve">
+    <value>Hedef</value>
+  </data>
+  <data name="Summary.Attended" xml:space="preserve">
+    <value>Gidilen</value>
+  </data>
+  <data name="Summary.Planned" xml:space="preserve">
+    <value>Planlanan</value>
+  </data>
+  <data name="Summary.Remaining" xml:space="preserve">
+    <value>Kalan</value>
+  </data>
+  <data name="Summary.Available" xml:space="preserve">
+    <value>Uygun gün</value>
+  </data>
+  <data name="Year.Title" xml:space="preserve">
+    <value>{0} yılı özeti</value>
+  </data>
+  <data name="Year.Attended" xml:space="preserve">
+    <value>Ofise gelinen</value>
+  </data>
+  <data name="Year.Target" xml:space="preserve">
+    <value>Yıl hedefi</value>
+  </data>
+  <data name="Year.AchievedMonths" xml:space="preserve">
+    <value>Hedefi tutan ay</value>
+  </data>
+  <data name="Year.Completed" xml:space="preserve">
+    <value>Tamamlanan</value>
+  </data>
+  <data name="Year.NotTracked" xml:space="preserve">
+    <value>Bu yılın hiçbir ayı takip edilmiyor.</value>
+  </data>
+  <data name="Year.Months" xml:space="preserve">
+    <value>Yılın ayları</value>
+  </data>
+  <data name="Year.MonthTitle" xml:space="preserve">
+    <value>{0}: {1} gidilen, {2} planlı, hedef {3} ({4})</value>
+  </data>
+  <data name="Year.MonthNotTracked" xml:space="preserve">
+    <value>{0}: takip dışı</value>
+  </data>
+  <data name="Progress.NotTracked" xml:space="preserve">
+    <value>takip dışı</value>
+  </data>
+  <data name="Progress.Achieved" xml:space="preserve">
+    <value>hedef tuttu</value>
+  </data>
+  <data name="Progress.Missed" xml:space="preserve">
+    <value>hedef tutmadı</value>
+  </data>
+  <data name="Progress.Open" xml:space="preserve">
+    <value>devam ediyor</value>
+  </data>
+  <data name="Summary.NotTrackedNote" xml:space="preserve">
+    <value>Takip başlangıç tarihinden önceki aylar hesaba katılmaz.</value>
+  </data>
+  <data name="Headline.Achieved" xml:space="preserve">
+    <value>Hedef tamam</value>
+  </data>
+  <data name="Headline.OnTrack" xml:space="preserve">
+    <value>Planla hedefe yetişiyor</value>
+  </data>
+  <data name="Headline.NeedsPlanning.One" xml:space="preserve">
+    <value>1 gün daha planla</value>
+  </data>
+  <data name="Headline.NeedsPlanning.Other" xml:space="preserve">
+    <value>{0} gün daha planla</value>
+  </data>
+  <data name="Headline.Missed.One" xml:space="preserve">
+    <value>Hedefin 1 gün altında</value>
+  </data>
+  <data name="Headline.Missed.Other" xml:space="preserve">
+    <value>Hedefin {0} gün altında</value>
+  </data>
+  <data name="Headline.Unreachable" xml:space="preserve">
+    <value>Yetişmiyor: {0} gün gerekli, {1} uygun gün var</value>
+  </data>
+  <data name="Headline.NotTracked" xml:space="preserve">
+    <value>Bu ay takip dışında</value>
+  </data>
+  <data name="Ring.Label" xml:space="preserve">
+    <value>{0} gidilen, {1} planlı, hedef {2}</value>
+  </data>
+  <data name="Ring.Attended" xml:space="preserve">
+    <value>{0} gidilen</value>
+  </data>
+  <data name="Error.Weekend" xml:space="preserve">
+    <value>Hafta sonu günleri işaretlenemez.</value>
+  </data>
+  <data name="Error.Holiday" xml:space="preserve">
+    <value>Resmi tatiller işaretlenemez.</value>
+  </data>
+  <data name="Error.BeforeTrackingStart" xml:space="preserve">
+    <value>Takip başlangıcından önceki günler işaretlenemez.</value>
+  </data>
+  <data name="Format.LongDate" xml:space="preserve">
+    <value>d MMMM dddd</value>
+  </data>
+  <data name="Format.Month" xml:space="preserve">
+    <value>MMMM yyyy</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings.Back" xml:space="preserve">
+    <value>Takvim</value>
+  </data>
+  <data name="Settings.Saved" xml:space="preserve">
+    <value>Kaydedildi.</value>
+  </data>
+  <data name="Rules.Title" xml:space="preserve">
+    <value>Kurallar</value>
+  </data>
+  <data name="Rules.Ratio" xml:space="preserve">
+    <value>Ofis oranı (%)</value>
+  </data>
+  <data name="Rules.RatioHint" xml:space="preserve">
+    <value>Ofiste geçirilecek iş günü payı. Duyuruya göre %35.</value>
+  </data>
+  <data name="Rules.Tolerance" xml:space="preserve">
+    <value>Yuvarlama toleransı</value>
+  </data>
+  <data name="Rules.ToleranceHint" xml:space="preserve">
+    <value>Küsurat bunun altındaysa hedef aşağı, değilse yukarı yuvarlanır. 0,1 ile 8,05 → 8, 6,3 → 7 olur.</value>
+  </data>
+  <data name="Rules.ExcludeLeave" xml:space="preserve">
+    <value>Yıllık izin tabandan düşülsün</value>
+  </data>
+  <data name="Rules.ExcludeSick" xml:space="preserve">
+    <value>Rapor tabandan düşülsün</value>
+  </data>
+  <data name="Rules.Start" xml:space="preserve">
+    <value>Takip başlangıcı</value>
+  </data>
+  <data name="Rules.StartHint" xml:space="preserve">
+    <value>Bu tarihten önceki günler sayılmaz.</value>
+  </data>
+  <data name="Holidays.Title" xml:space="preserve">
+    <value>Resmi tatiller</value>
+  </data>
+  <data name="Holidays.YearNav" xml:space="preserve">
+    <value>Tatil yılı</value>
+  </data>
+  <data name="Holidays.PreviousYear" xml:space="preserve">
+    <value>Önceki yıl</value>
+  </data>
+  <data name="Holidays.NextYear" xml:space="preserve">
+    <value>Sonraki yıl</value>
+  </data>
+  <data name="Holidays.Empty" xml:space="preserve">
+    <value>{0} yılında tatil yok.</value>
+  </data>
+  <data name="Holidays.ProvisionalNote.One" xml:space="preserve">
+    <value>1 tarih henüz kesinleşmedi; resmi takvim açıklanınca kontrol et.</value>
+  </data>
+  <data name="Holidays.ProvisionalNote.Other" xml:space="preserve">
+    <value>{0} tarih henüz kesinleşmedi; resmi takvim açıklanınca kontrol et.</value>
+  </data>
+  <data name="Holidays.HalfDay" xml:space="preserve">
+    <value>½ gün</value>
+  </data>
+  <data name="Holidays.Provisional" xml:space="preserve">
+    <value>kesinleşmedi</value>
+  </data>
+  <data name="Holidays.Edit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Holidays.Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Holidays.ConfirmDelete" xml:space="preserve">
+    <value>Evet, sil</value>
+  </data>
+  <data name="Holidays.AddTitle" xml:space="preserve">
+    <value>Tatil ekle</value>
+  </data>
+  <data name="Holidays.EditTitle" xml:space="preserve">
+    <value>Tatili düzenle</value>
+  </data>
+  <data name="Holidays.Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="Holidays.Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Holidays.IsHalfDay" xml:space="preserve">
+    <value>Yarım gün (arife)</value>
+  </data>
+  <data name="Holidays.IsProvisional" xml:space="preserve">
+    <value>Tarih henüz kesinleşmedi</value>
+  </data>
+  <data name="Holidays.DateRequired" xml:space="preserve">
+    <value>Bir tarih seç.</value>
+  </data>
+  <data name="Holidays.Saved" xml:space="preserve">
+    <value>Tatil kaydedildi.</value>
+  </data>
+  <data name="Holidays.Deleted" xml:space="preserve">
+    <value>Tatil silindi.</value>
+  </data>
+  <data name="SettingsError.RatioOutOfRange" xml:space="preserve">
+    <value>Ofis oranı %0'dan büyük, en fazla %100 olmalı.</value>
+  </data>
+  <data name="SettingsError.ToleranceOutOfRange" xml:space="preserve">
+    <value>Tolerans 0 ya da daha büyük, 1'den küçük olmalı.</value>
+  </data>
+  <data name="SettingsError.HolidayNameRequired" xml:space="preserve">
+    <value>Bir ad gir.</value>
+  </data>
+  <data name="SettingsError.HolidayNameTooLong" xml:space="preserve">
+    <value>Ad en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="SettingsError.HolidayDateTaken" xml:space="preserve">
+    <value>O tarihte zaten bir tatil var.</value>
+  </data>
+  <data name="Backup.Title" xml:space="preserve">
+    <value>Yedek</value>
+  </data>
+  <data name="Backup.DownloadHint" xml:space="preserve">
+    <value>Tüm işaretli günleri, tatilleri ve ayarları JSON dosyası olarak indirir.</value>
+  </data>
+  <data name="Backup.Download" xml:space="preserve">
+    <value>Yedeği indir</value>
+  </data>
+  <data name="Backup.Restore" xml:space="preserve">
+    <value>Yedekten geri yükle</value>
+  </data>
+  <data name="Backup.Summary" xml:space="preserve">
+    <value>{0} tarihli yedek: {1} işaretli gün, {2} tatil.</value>
+  </data>
+  <data name="Backup.Warning" xml:space="preserve">
+    <value>Geri yükleme şu anki tüm günleri, tatilleri ve ayarları bu dosyadakilerle değiştirir. Gerekebilirse önce mevcut verinin yedeğini indir.</value>
+  </data>
+  <data name="Backup.Confirm" xml:space="preserve">
+    <value>Verilerimi değiştir</value>
+  </data>
+  <data name="Backup.Restored" xml:space="preserve">
+    <value>Yedek geri yüklendi.</value>
+  </data>
+  <data name="BackupError.InvalidJson" xml:space="preserve">
+    <value>Dosya geçerli bir yedek değil (JSON okunamadı).</value>
+  </data>
+  <data name="BackupError.UnknownFormat" xml:space="preserve">
+    <value>Bu dosya bir Ofis Takip yedeği değil.</value>
+  </data>
+  <data name="BackupError.UnsupportedVersion" xml:space="preserve">
+    <value>Bu yedek uygulamanın farklı bir sürümüyle alınmış.</value>
+  </data>
+  <data name="BackupError.DuplicateDate" xml:space="preserve">
+    <value>Yedekte aynı tarih iki kez geçiyor.</value>
+  </data>
+  <data name="BackupError.InvalidValue" xml:space="preserve">
+    <value>Yedekte eksik ya da geçersiz bir değer var.</value>
+  </data>
+  <data name="BackupError.TooLarge" xml:space="preserve">
+    <value>Dosya çok büyük (sınır 1 MB).</value>
+  </data>
+  <data name="Layout.UnhandledError" xml:space="preserve">
+    <value>Beklenmeyen bir hata oluştu.</value>
+  </data>
+  <data name="Layout.Reload" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Sayfa bulunamadı</value>
+  </data>
+  <data name="NotFound.Text" xml:space="preserve">
+    <value>Aradığınız sayfa bulunamadı.</value>
+  </data>
+  <data name="NotFound.Back" xml:space="preserve">
+    <value>Takvime dön</value>
+  </data>
+  <data name="ErrorPage.Title" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="ErrorPage.Text" xml:space="preserve">
+    <value>İsteğiniz işlenirken bir hata oluştu.</value>
+  </data>
+  <data name="ErrorPage.RequestId" xml:space="preserve">
+    <value>İstek kimliği</value>
+  </data>
+  <data name="Reconnect.Rejoining" xml:space="preserve">
+    <value>Sunucuya yeniden bağlanılıyor…</value>
+  </data>
+  <data name="Reconnect.RetryIn" xml:space="preserve">
+    <value>Bağlanılamadı… {0} saniye içinde yeniden denenecek.</value>
+  </data>
+  <data name="Reconnect.Failed" xml:space="preserve">
+    <value>Yeniden bağlanılamadı. Tekrar deneyin ya da sayfayı yenileyin.</value>
+  </data>
+  <data name="Reconnect.Retry" xml:space="preserve">
+    <value>Tekrar dene</value>
+  </data>
+  <data name="Reconnect.Paused" xml:space="preserve">
+    <value>Oturum sunucu tarafından duraklatıldı.</value>
+  </data>
+  <data name="Reconnect.ResumeFailed" xml:space="preserve">
+    <value>Oturum sürdürülemedi. Tekrar deneyin ya da sayfayı yenileyin.</value>
+  </data>
+  <data name="Reconnect.Resume" xml:space="preserve">
+    <value>Sürdür</value>
+  </data>
+</root>

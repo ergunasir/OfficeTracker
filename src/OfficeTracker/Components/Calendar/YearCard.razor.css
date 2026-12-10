@@ -1,0 +1,73 @@
+.year {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.small { font-size: 0.85rem; margin: 0 0 16px; }
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+}
+
+.figures dt { color: var(--muted); }
+.figures dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.figures .strong { font-weight: 700; }
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.progress .attended { background: var(--office); }
+.progress .planned { background: var(--office-soft); }
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 14px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.month:hover { border-color: var(--border); }
+.month.current { border-color: var(--office); }
+
+.month .name { font-size: 0.75rem; color: var(--muted); }
+.month .value { font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+
+.month.achieved { background: var(--good-soft); }
+.month.achieved .value { color: var(--good); }
+.month.missed { background: var(--bad-soft); }
+.month.missed .value { color: var(--bad); }
+.month.open { background: var(--office-soft); }
+.month.open .value { color: var(--office-ink); }
+.month.not-tracked .value { color: var(--muted); font-weight: 400; }

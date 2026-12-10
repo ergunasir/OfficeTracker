@@ -1,0 +1,173 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using OfficeTracker.Application.Settings;
+using OfficeTracker.Domain;
+
+namespace OfficeTracker.Application.Backup;
+
+/// <summary>
+/// Exports all data to a JSON document and restores it. A restore replaces everything,
+/// so the file is parsed and checked completely before anything is written.
+/// </summary>
+/// <param name="repository">Storage for entries, holidays and settings.</param>
+/// <param name="timeProvider">Clock for the export timestamp.</param>
+public sealed class BackupService(ITrackerRepository repository, TimeProvider timeProvider)
+{
+    /// <summary>Value of <see cref="BackupDocument.Format"/> in every backup.</summary>
+    public const string FormatName = "officetracker-backup";
+
+    /// <summary>Layout version this app writes and reads.</summary>
+    public const int CurrentVersion = 1;
+
+    /// <summary>Largest file accepted for restore: far above a lifetime of entries.</summary>
+    public const long MaxFileBytes = 1024 * 1024;
+
+    private const int MaxNoteLength = 200;
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+
+        // The file is downloaded, never embedded in HTML, so Turkish letters can stay readable.
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public static byte[] Serialize(BackupDocument document) => JsonSerializer.SerializeToUtf8Bytes(document, JsonOptions);
+
+    /// <summary>
+    /// Reads and checks a backup file without touching stored data.
+    /// </summary>
+    /// <param name="stream">The file contents.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <returns>The checked document.</returns>
+    /// <exception cref="BackupException">The file is not a valid backup.</exception>
+    public static async Task<BackupDocument> ParseAsync(Stream stream, CancellationToken cancellationToken = default)
+    {
+        BackupDocument? document;
+        try
+        {
+            document = await JsonSerializer.DeserializeAsync<BackupDocument>(stream, JsonOptions, cancellationToken);
+        }
+        catch (JsonException ex)
+        {
+            throw new BackupException(BackupError.InvalidJson, ex);
+        }
+
+        if (document is null)
+        {
+            throw new BackupException(BackupError.InvalidJson);
+        }
+
+        Check(document);
+        return document;
+    }
+
+    public async Task<BackupDocument> ExportAsync(CancellationToken cancellationToken = default)
+    {
+        var settings = await repository.GetSettingsAsync(cancellationToken);
+        var holidays = await repository.GetHolidaysAsync(DateOnly.MinValue, DateOnly.MaxValue, cancellationToken);
+        var entries = await repository.GetEntriesAsync(DateOnly.MinValue, DateOnly.MaxValue, cancellationToken);
+
+        return new BackupDocument(
+            FormatName,
+            CurrentVersion,
+            timeProvider.GetLocalNow(),
+            new BackupSettings(
+                settings.OfficeRatio,
+                settings.RoundingTolerance,
+                settings.ExcludeAnnualLeaveFromBase,
+                settings.ExcludeSickLeaveFromBase,
+                settings.TrackingStartDate),
+            [.. holidays.OrderBy(h => h.Date).Select(h => new BackupHoliday(h.Date, h.Name, h.IsHalfDay, h.IsProvisional))],
+            [.. entries.OrderBy(e => e.Date).Select(e => new BackupEntry(e.Date, e.Status, e.Note))]);
+    }
+
+    /// <summary>
+    /// Replaces all stored data with the document's contents.
+    /// </summary>
+    /// <param name="document">A document returned by <see cref="ParseAsync"/>.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <returns>A task that completes when the data is replaced.</returns>
+    public async Task RestoreAsync(BackupDocument document, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        Check(document);
+
+        var settings = new TrackerSettings
+        {
+            OfficeRatio = document.Settings.OfficeRatio,
+            RoundingTolerance = document.Settings.RoundingTolerance,
+            ExcludeAnnualLeaveFromBase = document.Settings.ExcludeAnnualLeaveFromBase,
+            ExcludeSickLeaveFromBase = document.Settings.ExcludeSickLeaveFromBase,
+            TrackingStartDate = document.Settings.TrackingStartDate,
+        };
+
+        var holidays = document.Holidays
+            .Select(h => new PublicHoliday { Date = h.Date, Name = h.Name.Trim(), IsHalfDay = h.IsHalfDay, IsProvisional = h.IsProvisional })
+            .ToList();
+
+        // Home is the default and is never stored, so such rows are dropped.
+        var entries = document.Entries
+            .Where(e => e.Status != DayStatus.Home)
+            .Select(e => new DayEntry { Date = e.Date, Status = e.Status, Note = e.Note })
+            .ToList();
+
+        await repository.ReplaceAllAsync(settings, holidays, entries, cancellationToken);
+    }
+
+    private static void Check(BackupDocument document)
+    {
+        if (document.Format != FormatName)
+        {
+            throw new BackupException(BackupError.UnknownFormat);
+        }
+
+        if (document.Version != CurrentVersion)
+        {
+            throw new BackupException(BackupError.UnsupportedVersion);
+        }
+
+        // Records from JSON can carry nulls despite the non-nullable annotations.
+        if (document.Settings is null || document.Holidays is null || document.Entries is null
+            || document.Holidays.Any(h => h is null) || document.Entries.Any(e => e is null))
+        {
+            throw new BackupException(BackupError.InvalidValue);
+        }
+
+        try
+        {
+            SettingsService.Validate(new TrackerSettings
+            {
+                OfficeRatio = document.Settings.OfficeRatio,
+                RoundingTolerance = document.Settings.RoundingTolerance,
+            });
+
+            foreach (var holiday in document.Holidays)
+            {
+                SettingsService.Validate(new PublicHoliday { Date = holiday.Date, Name = holiday.Name?.Trim() ?? string.Empty });
+            }
+        }
+        catch (SettingsValidationException ex)
+        {
+            throw new BackupException(BackupError.InvalidValue, ex);
+        }
+
+        if (document.Entries.Any(e => !Enum.IsDefined(e.Status) || e.Note?.Length > MaxNoteLength))
+        {
+            throw new BackupException(BackupError.InvalidValue);
+        }
+
+        if (HasDuplicates(document.Holidays.Select(h => h.Date)) || HasDuplicates(document.Entries.Select(e => e.Date)))
+        {
+            throw new BackupException(BackupError.DuplicateDate);
+        }
+    }
+
+    private static bool HasDuplicates(IEnumerable<DateOnly> dates)
+    {
+        var seen = new HashSet<DateOnly>();
+        return dates.Any(d => !seen.Add(d));
+    }
+}

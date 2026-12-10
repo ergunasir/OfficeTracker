@@ -1,0 +1,28 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>@L["ErrorPage.Title"]</PageTitle>
+
+<main class="shell">
+    <h1>@L["ErrorPage.Title"]</h1>
+    <p>@L["ErrorPage.Text"]</p>
+
+    @if (ShowRequestId)
+    {
+        <p class="muted">@L["ErrorPage.RequestId"]: <code>@RequestId</code></p>
+    }
+
+    <a class="text-btn" href="/">@L["NotFound.Back"]</a>
+</main>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

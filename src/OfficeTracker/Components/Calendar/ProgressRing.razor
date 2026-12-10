@@ -1,0 +1,32 @@
+@* Two arcs: planned office days (soft) behind attended days (solid), both against the target. *@
+
+<svg class="ring" viewBox="0 0 140 140" role="img" aria-label="@L["Ring.Label", Attended, Planned, Target]">
+    <circle class="track" cx="70" cy="70" r="@Radius" />
+    <circle class="planned" cx="70" cy="70" r="@Radius"
+            stroke-dasharray="@Dash(Attended + Planned)" />
+    <circle class="attended" cx="70" cy="70" r="@Radius"
+            stroke-dasharray="@Dash(Attended)" />
+    <text class="value" x="70" y="68">@(Attended + Planned)/@Target</text>
+    <text class="caption" x="70" y="90">@L["Ring.Attended", Attended]</text>
+</svg>
+
+@code {
+    private const double Radius = 56;
+    private static readonly double Circumference = 2 * Math.PI * Radius;
+
+    [Parameter]
+    public int Target { get; set; }
+
+    [Parameter]
+    public int Attended { get; set; }
+
+    [Parameter]
+    public int Planned { get; set; }
+
+    private string Dash(int days)
+    {
+        var share = Target == 0 ? 1d : Math.Min(1d, (double)days / Target);
+        var filled = share * Circumference;
+        return FormattableString.Invariant($"{filled:0.##} {Circumference:0.##}");
+    }
+}

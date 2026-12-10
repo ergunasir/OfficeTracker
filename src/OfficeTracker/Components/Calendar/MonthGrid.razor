@@ -1,0 +1,140 @@
+@using OfficeTracker.Application.Calendar
+@using OfficeTracker.Application.Planning
+
+<div class="grid @(Suggested is null ? null : "suggesting")" role="grid" aria-label="@L["Calendar.Grid"]">
+    <div class="head week-no" role="columnheader" title="@L["Calendar.WeekNumberHint"]">@L["Calendar.WeekNumber"]</div>
+    @foreach (var header in Labels.WeekdayHeaders)
+    {
+        <div class="head" role="columnheader">@header</div>
+    }
+    <div class="head week" role="columnheader" title="@L["Calendar.WeekOfficeHint"]">@L["Calendar.WeekOffice"]</div>
+
+    @foreach (var week in Weeks)
+    {
+        <div class="week-no" title="@L["Calendar.WeekNumberTitle", week.Index, week.IsoWeek]">
+            <span class="index">@week.Index</span>
+            <span class="iso">@week.IsoWeek</span>
+        </div>
+        @foreach (var day in week.Days)
+        {
+            if (day is null)
+            {
+                <div class="blank"></div>
+                continue;
+            }
+
+            <button type="button"
+                    class="@CellCss(day)"
+                    disabled="@(!day.CanBeMarked)"
+                    title="@Tooltip(day)"
+                    @onclick="() => OnDaySelected.InvokeAsync(day)">
+                <span class="num">@day.Date.Day</span>
+                <span class="tag">@Tag(day)</span>
+            </button>
+        }
+
+        @* Office days marked in this row (plus suggested ones while suggesting), not a week number. *@
+        @if (week.Days.Any(d => d?.CanBeMarked == true))
+        {
+            var suggested = week.Days.Count(d => d is not null && Suggested?.Contains(d.Date) == true);
+            var total = week.OfficeDays + suggested;
+            <div class="week-total @(total > 0 ? "has" : null) @(suggested > 0 ? "with-suggested" : null)"
+                 title="@Labels.Plural(L, "Calendar.WeekTotal", total)">
+                <span class="count">@total</span>
+                <span class="unit">@Labels.Plural(L, "Calendar.WeekDays", total)</span>
+            </div>
+        }
+        else
+        {
+            <div class="week-total"></div>
+        }
+    }
+</div>
+
+<ul class="legend">
+    <li><span class="dot office"></span>@L["Status.Office"]</li>
+    <li><span class="dot leave"></span>@L["Status.AnnualLeave"]</li>
+    <li><span class="dot sick"></span>@L["Status.SickLeave"]</li>
+    <li><span class="dot holiday"></span>@L["Legend.PublicHoliday"]</li>
+    <li><span class="dot planned"></span>@L["Legend.Planned"]</li>
+    @if (Suggested is not null)
+    {
+        <li><span class="dot suggested"></span>@L["Calendar.Suggested"]</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CalendarWeek> Weeks { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<CalendarDay> OnDaySelected { get; set; }
+
+    /// <summary>Gets or sets the days suggested as office days; null when not suggesting.</summary>
+    [Parameter]
+    public IReadOnlySet<DateOnly>? Suggested { get; set; }
+
+    private bool IsSuggested(CalendarDay day) => Suggested?.Contains(day.Date) == true;
+
+    /// <summary>
+    /// Fridays are usually worked from home, so an unmarked Friday shows that default explicitly.
+    /// </summary>
+    private static bool IsDefaultHome(CalendarDay day) =>
+        day is { Kind: DayKind.Workday, Status: OfficeTracker.Domain.DayStatus.Home }
+        && day.Date.DayOfWeek == DayOfWeek.Friday;
+
+    private string CellCss(CalendarDay day)
+    {
+        var css = $"day {Labels.StatusCss(day.Status)}";
+        css += day.Kind switch
+        {
+            DayKind.Holiday => " holiday",
+            DayKind.HalfDayHoliday => " half",
+            DayKind.Untracked => " untracked",
+            _ => string.Empty,
+        };
+
+        if (IsSuggested(day))
+        {
+            css += " suggested";
+        }
+        else if (Suggested is not null && PlanSuggester.IsCandidate(day))
+        {
+            css += " candidate";
+        }
+
+        if (IsDefaultHome(day) && !IsSuggested(day))
+        {
+            css += " default-home";
+        }
+
+        if (day.IsToday)
+        {
+            css += " today";
+        }
+        else if (!day.IsPast && day.Status == OfficeTracker.Domain.DayStatus.Office)
+        {
+            css += " future";
+        }
+
+        return css;
+    }
+
+    private string Tag(CalendarDay day) => day.Kind switch
+    {
+        _ when IsSuggested(day) => L["Calendar.Suggested"],
+        DayKind.Holiday => L["Calendar.Holiday"],
+        DayKind.HalfDayHoliday when day.Status == OfficeTracker.Domain.DayStatus.Home => L["Calendar.HalfDay"],
+        DayKind.Untracked => string.Empty,
+        _ when IsDefaultHome(day) => Labels.Status(L, day.Status),
+        _ when day.Status == OfficeTracker.Domain.DayStatus.Home => string.Empty,
+        _ => Labels.Status(L, day.Status),
+    };
+
+    private string Tooltip(CalendarDay day) => day switch
+    {
+        { HolidayName: not null } => $"{Labels.LongDate(L, day.Date)} · {day.HolidayName}",
+        _ when IsDefaultHome(day) => $"{Labels.LongDate(L, day.Date)} · {L["Calendar.DefaultHome"]}",
+        _ => Labels.LongDate(L, day.Date),
+    };
+}

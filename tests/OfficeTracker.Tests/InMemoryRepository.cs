@@ -1,0 +1,74 @@
+using OfficeTracker.Application;
+using OfficeTracker.Domain;
+
+namespace OfficeTracker.Tests;
+
+/// <summary>
+/// Dictionary-backed repository for service tests.
+/// </summary>
+internal sealed class InMemoryRepository : ITrackerRepository
+{
+    public Dictionary<DateOnly, DayEntry> Entries { get; } = [];
+
+    public List<PublicHoliday> Holidays { get; } = [];
+
+    public TrackerSettings Settings { get; set; } = new();
+
+    public Task<IReadOnlyList<DayEntry>> GetEntriesAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<DayEntry>>([.. Entries.Values.Where(e => e.Date >= firstDay && e.Date <= lastDay).OrderBy(e => e.Date)]);
+
+    public Task<IReadOnlyList<PublicHoliday>> GetHolidaysAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<PublicHoliday>>([.. Holidays.Where(h => h.Date >= firstDay && h.Date <= lastDay).OrderBy(h => h.Date)]);
+
+    public Task<TrackerSettings> GetSettingsAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(Settings);
+
+    public Task SaveEntryAsync(DayEntry entry, CancellationToken cancellationToken = default)
+    {
+        Entries[entry.Date] = entry;
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        Entries.Remove(day);
+        return Task.CompletedTask;
+    }
+
+    public Task SaveSettingsAsync(TrackerSettings settings, CancellationToken cancellationToken = default)
+    {
+        Settings = settings;
+        return Task.CompletedTask;
+    }
+
+    public Task SaveHolidayAsync(PublicHoliday holiday, DateOnly? previousDate, CancellationToken cancellationToken = default)
+    {
+        Holidays.RemoveAll(h => h.Date == holiday.Date || h.Date == previousDate);
+        Holidays.Add(holiday);
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default)
+    {
+        Holidays.RemoveAll(h => h.Date == day);
+        return Task.CompletedTask;
+    }
+
+    public Task ReplaceAllAsync(
+        TrackerSettings settings,
+        IReadOnlyCollection<PublicHoliday> holidays,
+        IReadOnlyCollection<DayEntry> entries,
+        CancellationToken cancellationToken = default)
+    {
+        Settings = settings;
+        Holidays.Clear();
+        Holidays.AddRange(holidays);
+        Entries.Clear();
+        foreach (var entry in entries)
+        {
+            Entries[entry.Date] = entry;
+        }
+
+        return Task.CompletedTask;
+    }
+}

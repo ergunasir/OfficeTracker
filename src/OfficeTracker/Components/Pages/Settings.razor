@@ -1,0 +1,20 @@
+@page "/settings"
+@rendermode InteractiveServer
+
+<PageTitle>@L["App.Title"] · @L["Settings.Title"]</PageTitle>
+
+<main class="shell">
+    <header class="bar">
+        <a class="text-btn" href="/">‹ @L["Settings.Back"]</a>
+        <h1 class="page-title">@L["Settings.Title"]</h1>
+        <div class="actions">
+            <LanguageSwitcher />
+        </div>
+    </header>
+
+    <div class="settings-layout">
+        <RulesForm />
+        <HolidayEditor />
+        <BackupPanel />
+    </div>
+</main>

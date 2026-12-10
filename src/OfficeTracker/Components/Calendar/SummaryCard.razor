@@ -1,0 +1,85 @@
+@using OfficeTracker.Application.Summaries
+
+<section class="summary">
+    @if (Summary.IsTracked)
+    {
+        <div class="top">
+            <ProgressRing Target="Summary.Target" Attended="Summary.AttendedDays" Planned="Summary.PlannedDays" />
+            <div>
+                <p class="pill @Labels.StatusCss(Summary.Status)">@Labels.Headline(L, Summary)</p>
+                <p class="muted small">
+                    @L["Summary.ProjectedRatio"] <strong>@Labels.Percent(Summary.ProjectedRatio)</strong>
+                </p>
+            </div>
+        </div>
+
+        <dl class="figures">
+            <dt>@L["Summary.WorkingDays"]</dt>
+            <dd>@Labels.Number(Summary.WorkingDays)</dd>
+            <dt>@L["Summary.Leave"]</dt>
+            <dd>@Labels.Number(Summary.AnnualLeaveDays + Summary.SickLeaveDays)</dd>
+            <dt>@L["Summary.BaseDays"]</dt>
+            <dd>@Labels.Number(Summary.BaseDays)</dd>
+            <dt>@L["Summary.Target"]</dt>
+            <dd>@Summary.Target <span class="muted">(@Labels.Number(Summary.ExactTarget))</span></dd>
+            <dt>@L["Summary.Attended"]</dt>
+            <dd>@Summary.AttendedDays</dd>
+            <dt>@L["Summary.Planned"]</dt>
+            <dd>@Summary.PlannedDays</dd>
+            <dt class="strong">@L["Summary.Remaining"]</dt>
+            <dd class="strong">@Summary.RemainingDays</dd>
+            <dt>@L["Summary.Available"]</dt>
+            <dd>@Summary.AvailableDays</dd>
+        </dl>
+
+        @if (Suggested is not null)
+        {
+            <div class="suggest" role="status">
+                <p class="suggest-title">@Labels.Plural(L, "Suggest.Count", Suggested.Count)</p>
+                @if (Suggested.Count < Summary.RemainingDays)
+                {
+                    <p class="small warn-text">@Labels.Plural(L, "Suggest.Short", Summary.RemainingDays - Suggested.Count)</p>
+                }
+                <p class="muted small">@L["Suggest.Hint"]</p>
+                <div class="suggest-actions">
+                    <button type="button" class="text-btn primary" disabled="@(Busy || Suggested.Count == 0)" @onclick="OnAccept">@L["Suggest.Accept"]</button>
+                    <button type="button" class="text-btn" disabled="@Busy" @onclick="OnCancel">@L["Suggest.Cancel"]</button>
+                </div>
+            </div>
+        }
+        else if (CanSuggest)
+        {
+            <button type="button" class="text-btn primary suggest-start" @onclick="OnSuggest">@L["Suggest.Button"]</button>
+        }
+    }
+    else
+    {
+        <p class="pill neutral">@Labels.Headline(L, Summary)</p>
+        <p class="muted small">@L["Summary.NotTrackedNote"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public MonthlySummary Summary { get; set; } = default!;
+
+    /// <summary>Gets or sets a value indicating whether there are free days to suggest.</summary>
+    [Parameter]
+    public bool CanSuggest { get; set; }
+
+    /// <summary>Gets or sets the days currently suggested; null when not suggesting.</summary>
+    [Parameter]
+    public IReadOnlySet<DateOnly>? Suggested { get; set; }
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public EventCallback OnSuggest { get; set; }
+
+    [Parameter]
+    public EventCallback OnAccept { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+}

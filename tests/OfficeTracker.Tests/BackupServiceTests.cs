@@ -1,0 +1,69 @@
+using System.Text;
+using OfficeTracker.Application.Backup;
+using OfficeTracker.Domain;
+
+namespace OfficeTracker.Tests;
+
+public sealed class BackupServiceTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ExportThenRestore_RoundTripsAllData()
+    {
+        var source = new InMemoryRepository { Settings = new TrackerSettings { OfficeRatio = 0.4m } };
+        source.Holidays.Add(new() { Date = new(2027, 3, 9), Name = "Arife", IsHalfDay = true, IsProvisional = true });
+        source.Entries[new(2026, 12, 1)] = new() { Date = new(2026, 12, 1), Status = DayStatus.Office };
+        source.Entries[new(2026, 12, 2)] = new() { Date = new(2026, 12, 2), Status = DayStatus.SickLeave, Note = "grip" };
+
+        var bytes = BackupService.Serialize(await new BackupService(source, TimeProvider.System).ExportAsync(Ct));
+        var document = await BackupService.ParseAsync(new MemoryStream(bytes), Ct);
+
+        var target = new InMemoryRepository();
+        target.Entries[new(2026, 11, 30)] = new() { Date = new(2026, 11, 30), Status = DayStatus.Office };
+        await new BackupService(target, TimeProvider.System).RestoreAsync(document, Ct);
+
+        Assert.Equal(0.4m, target.Settings.OfficeRatio);
+        var holiday = Assert.Single(target.Holidays);
+        Assert.True(holiday is { IsHalfDay: true, IsProvisional: true, Name: "Arife" });
+        Assert.Equal([new(2026, 12, 1), new(2026, 12, 2)], target.Entries.Keys.Order());
+        Assert.Equal("grip", target.Entries[new(2026, 12, 2)].Note);
+    }
+
+    [Fact]
+    public async Task Export_WritesReadableJsonWithEnumNames()
+    {
+        var source = new InMemoryRepository();
+        source.Entries[new(2026, 12, 1)] = new() { Date = new(2026, 12, 1), Status = DayStatus.AnnualLeave };
+        source.Holidays.Add(new() { Date = new(2027, 1, 1), Name = "Yılbaşı" });
+
+        var json = Encoding.UTF8.GetString(BackupService.Serialize(await new BackupService(source, TimeProvider.System).ExportAsync(Ct)));
+
+        Assert.Contains("\"format\": \"officetracker-backup\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"date\": \"2026-12-01\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"status\": \"AnnualLeave\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"name\": \"Yılbaşı\"", json, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("not json", BackupError.InvalidJson)]
+    [InlineData("""{"format":"something-else","version":1}""", BackupError.UnknownFormat)]
+    [InlineData("""{"format":"officetracker-backup","version":2}""", BackupError.UnsupportedVersion)]
+    [InlineData("""{"format":"officetracker-backup","version":1}""", BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[{"date":"2026-12-01","status":"Office"},{"date":"2026-12-01","status":"Office"}]}""",
+        BackupError.DuplicateDate)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":5,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[{"date":"2027-01-01","name":" "}],"entries":[]}""",
+        BackupError.InvalidValue)]
+    public async Task Parse_RejectsBadFiles(string json, BackupError expected)
+    {
+        var ex = await Assert.ThrowsAsync<BackupException>(
+            () => BackupService.ParseAsync(new MemoryStream(Encoding.UTF8.GetBytes(json)), Ct));
+
+        Assert.Equal(expected, ex.Error);
+    }
+}

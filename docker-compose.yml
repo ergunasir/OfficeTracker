@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    container_name: officetracker
+    ports:
+      # Reachable as http://office.localhost (macOS and browsers resolve *.localhost to loopback).
+      - "80:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      TZ: Europe/Istanbul
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};Gss Encryption Mode=Disable"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:18-alpine
+    container_name: officetracker-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Istanbul
+    ports:
+      # Loopback only: reachable from this machine (psql, IDE), not from the network.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - officetracker-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  officetracker-pgdata:
+    name: officetracker-pgdata
