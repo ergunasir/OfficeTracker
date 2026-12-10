@@ -1,0 +1,15 @@
+@inherits ErrorBoundary
+
+@* Keeps the page alive when a component fails (for example the database is down): the base class
+   logs the exception, this shows a short message with a retry instead of breaking the connection. *@
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <div class="error app-error" role="alert">
+        <p>@L["Layout.ComponentError"]</p>
+        <button type="button" class="text-btn" @onclick="Recover">@L["Layout.TryAgain"]</button>
+    </div>
+}

@@ -1,6 +1,7 @@
 @page "/"
 @page "/{Year:int}/{Month:int}"
 @rendermode InteractiveServer
+@using System.Data.Common
 @using OfficeTracker.Application.Calendar
 @using OfficeTracker.Application.Entries
 @using OfficeTracker.Application.Planning
@@ -28,40 +29,45 @@
         </div>
     </header>
 
-    @if (_error is not null)
-    {
-        <p class="error" role="alert">@_error</p>
-    }
+    <AppErrorBoundary>
+        @if (_error is not null)
+        {
+            <p class="error" role="alert">@_error</p>
+        }
 
-    @if (_view is null || _yearSummary is null)
-    {
-        <p class="muted">@L["Common.Loading"]</p>
-    }
-    else
-    {
-        <div class="layout">
-            <section class="calendar">
-                <MonthGrid Weeks="_view.Weeks" Suggested="_suggested" OnDaySelected="Select" />
-            </section>
-            <aside class="month-side">
-                <SummaryCard Summary="_view.Summary"
-                             CanSuggest="CanSuggest"
-                             Suggested="_suggested"
-                             Busy="_saving"
-                             OnSuggest="StartSuggesting"
-                             OnAccept="AcceptSuggestionAsync"
-                             OnCancel="() => _suggested = null" />
-            </aside>
-            <aside class="year-side">
-                <YearCard Summary="_yearSummary" CurrentMonth="_month" Today="MonthViews.Today" />
-            </aside>
-        </div>
-    }
+        @if (_view is null || _yearSummary is null)
+        {
+            if (_error is null)
+            {
+                <p class="muted">@L["Common.Loading"]</p>
+            }
+        }
+        else
+        {
+            <div class="layout">
+                <section class="calendar">
+                    <MonthGrid Weeks="_view.Weeks" Suggested="_suggested" OnDaySelected="Select" />
+                </section>
+                <aside class="month-side">
+                    <SummaryCard Summary="_view.Summary"
+                                 CanSuggest="CanSuggest"
+                                 Suggested="_suggested"
+                                 Busy="_saving"
+                                 OnSuggest="StartSuggesting"
+                                 OnAccept="AcceptSuggestionAsync"
+                                 OnCancel="() => _suggested = null" />
+                </aside>
+                <aside class="year-side">
+                    <YearCard Summary="_yearSummary" CurrentMonth="_month" Today="MonthViews.Today" />
+                </aside>
+            </div>
+        }
 
-    @if (_selected is not null)
-    {
-        <DayPicker Day="_selected" Busy="_saving" OnPick="SaveAsync" OnClose="() => _selected = null" />
-    }
+        @if (_selected is not null)
+        {
+            <DayPicker Day="_selected" Busy="_saving" OnPick="SaveAsync" OnClose="() => _selected = null" />
+        }
+    </AppErrorBoundary>
 </main>
 
 @code {
@@ -104,7 +110,17 @@
         _selected = null;
         _suggested = null;
         _error = null;
-        await LoadAsync();
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is DbException || ex.InnerException is DbException)
+        {
+            // EF wraps transient database failures in InvalidOperationException.
+            // Shown in place of the calendar; the exception itself is logged by the database provider.
+            (_view, _yearSummary) = (null, null);
+            _error = L["Layout.LoadFailed"];
+        }
     }
 
     private async Task LoadAsync()

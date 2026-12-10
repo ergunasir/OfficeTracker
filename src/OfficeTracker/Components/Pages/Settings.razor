@@ -12,9 +12,11 @@
         </div>
     </header>
 
-    <div class="settings-layout">
-        <RulesForm />
-        <HolidayEditor />
-        <BackupPanel />
-    </div>
+    <AppErrorBoundary>
+        <div class="settings-layout">
+            <RulesForm />
+            <HolidayEditor />
+            <BackupPanel />
+        </div>
+    </AppErrorBoundary>
 </main>

@@ -290,3 +290,5 @@ button.link.danger { color: var(--bad); }
   .holiday-list li { grid-template-columns: 1fr auto; }
   .holiday-list .date { grid-column: 1 / -1; }
 }
+
+.app-error p { margin: 0 0 8px; }
