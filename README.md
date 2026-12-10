@@ -17,7 +17,9 @@ cp .env.example .env   # then set POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-- App: <http://office.localhost> (port 80; `*.localhost` resolves to this machine)
+- App: <http://office.localhost> (port 80, bound to loopback only; `*.localhost` resolves to this machine).
+  The app has no login, so it is not reachable from other devices. `AllowedHosts` in `appsettings.json`
+  lists the accepted host names.
 - Health: <http://office.localhost/health>
 - Database: `127.0.0.1:5434` (loopback only), data in the `officetracker-pgdata` volume
 
