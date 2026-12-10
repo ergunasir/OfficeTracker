@@ -35,19 +35,15 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
     {
         ArgumentNullException.ThrowIfNull(entry);
 
+        // One upsert statement, so two devices marking the same day at once cannot collide on the key.
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var existing = await db.DayEntries.FindAsync([entry.Date], cancellationToken);
-        if (existing is null)
-        {
-            db.DayEntries.Add(entry);
-        }
-        else
-        {
-            existing.Status = entry.Status;
-            existing.Note = entry.Note;
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO day_entries (date, status, note)
+            VALUES ({entry.Date}, {entry.Status.ToString()}, {entry.Note})
+            ON CONFLICT (date) DO UPDATE SET status = EXCLUDED.status, note = EXCLUDED.note
+            """,
+            cancellationToken);
     }
 
     public async Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default)
