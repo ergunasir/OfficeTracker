@@ -61,4 +61,4 @@ for number in $candidates; do
   echo "Issue #$number is not an open user story."
 done
 
-fail "None of the linked issues ($(echo $candidates | tr '\n' ' ')) is an open issue labelled '$LABEL'. Open one with the User story template."
+fail "None of the linked issues ($(paste -sd, - <<< "$candidates")) is an open issue labelled '$LABEL'. Open one with the User story template."
