@@ -62,7 +62,7 @@
 .day.leave { background: var(--leave-soft); border-color: var(--leave); color: var(--leave-ink); }
 .day.sick { background: var(--sick-soft); border-color: var(--sick); color: var(--sick-ink); }
 
-.day.half:not(.office):not(.leave):not(.sick) {
+.day.half:not(.office):not(.leave):not(.sick):not(.suggested) {
   background: linear-gradient(135deg, var(--surface) 50%, var(--holiday) 50%);
 }
 
