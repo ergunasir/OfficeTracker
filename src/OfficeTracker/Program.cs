@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.EntityFrameworkCore;
 using OfficeTracker.Components;
 using OfficeTracker.Endpoints;
@@ -8,6 +9,9 @@ using OfficeTracker.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+// Requests without a Host header get 400 instead of failing later in Blazor's NavigationManager.
+builder.Services.Configure<HostFilteringOptions>(options => options.AllowEmptyHosts = false);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
