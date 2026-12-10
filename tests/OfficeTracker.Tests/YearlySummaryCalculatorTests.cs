@@ -10,7 +10,7 @@ public sealed class YearlySummaryCalculatorTests
     [Fact]
     public void Year2026_OnlyNovemberAndDecemberAreTracked()
     {
-        var year = YearlySummaryCalculator.Calculate(2026, [], [], new TrackerSettings(), December9);
+        var year = YearlySummaryCalculator.Calculate(2026, [], [], TestSettings.Create(), December9);
 
         Assert.Equal(12, year.Months.Count);
         Assert.All(year.Months.Take(10), m => Assert.Equal(MonthProgress.NotTracked, m.Progress));
@@ -30,7 +30,7 @@ public sealed class YearlySummaryCalculatorTests
             Office(new(2026, 12, 15)),
         ];
 
-        var year = YearlySummaryCalculator.Calculate(2026, entries, [], new TrackerSettings(), December9);
+        var year = YearlySummaryCalculator.Calculate(2026, entries, [], TestSettings.Create(), December9);
 
         Assert.Equal(3, year.AttendedDays);
         Assert.Equal(2, year.PlannedDays);
@@ -50,7 +50,7 @@ public sealed class YearlySummaryCalculatorTests
             .Select(Office)
             .ToArray();
 
-        var year = YearlySummaryCalculator.Calculate(2026, november, [], new TrackerSettings(), new(2026, 11, 20));
+        var year = YearlySummaryCalculator.Calculate(2026, november, [], TestSettings.Create(), new(2026, 11, 20));
 
         Assert.Equal(MonthProgress.Achieved, year.Months[10].Progress);
         Assert.Equal(1, year.AchievedMonths);
@@ -59,7 +59,7 @@ public sealed class YearlySummaryCalculatorTests
     [Fact]
     public void YearBeforeTrackingStart_IsNotTracked()
     {
-        var year = YearlySummaryCalculator.Calculate(2025, [], [], new TrackerSettings(), December9);
+        var year = YearlySummaryCalculator.Calculate(2025, [], [], TestSettings.Create(), December9);
 
         Assert.False(year.IsTracked);
         Assert.Equal(0, year.Target);

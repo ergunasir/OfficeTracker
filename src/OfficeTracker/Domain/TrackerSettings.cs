@@ -22,6 +22,9 @@ public sealed class TrackerSettings
 
     public bool ExcludeSickLeaveFromBase { get; set; } = true;
 
-    /// <summary>Gets or sets the first day the policy applies; earlier days are not tracked.</summary>
-    public DateOnly TrackingStartDate { get; set; } = new(2026, 11, 16);
+    /// <summary>
+    /// Gets or sets the first day the policy applies; earlier days are not tracked. The stored row is
+    /// created at startup with the first day of the install month; this default only means "track everything".
+    /// </summary>
+    public DateOnly TrackingStartDate { get; set; } = new(SupportedYears.First, 1, 1);
 }

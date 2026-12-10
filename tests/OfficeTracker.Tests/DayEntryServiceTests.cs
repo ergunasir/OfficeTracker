@@ -25,6 +25,28 @@ public sealed class DayEntryServiceTests
     }
 
     [Fact]
+    public async Task SeveralDays_AreAllStored_EvesIncluded()
+    {
+        DateOnly[] days = [new(2026, 12, 21), new(2026, 12, 22), new(2026, 12, 24)];
+
+        await _service.SetStatusesAsync(days, DayStatus.Office, TestContext.Current.CancellationToken);
+
+        Assert.Equal(days, _repository.Entries.Keys.Order());
+    }
+
+    [Fact]
+    public async Task SeveralDays_WithOneHoliday_StoresNothing()
+    {
+        DateOnly[] days = [new(2026, 12, 21), new(2026, 12, 25)];
+
+        var ex = await Assert.ThrowsAsync<DayNotMarkableException>(
+            () => _service.SetStatusesAsync(days, DayStatus.Office, TestContext.Current.CancellationToken));
+
+        Assert.Equal(new DateOnly(2026, 12, 25), ex.Day);
+        Assert.Empty(_repository.Entries);
+    }
+
+    [Fact]
     public async Task Home_RemovesTheEntry()
     {
         await _service.SetStatusAsync(new(2026, 12, 1), DayStatus.Office, TestContext.Current.CancellationToken);

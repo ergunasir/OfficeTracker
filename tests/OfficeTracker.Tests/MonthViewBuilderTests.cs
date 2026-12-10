@@ -10,7 +10,7 @@ public sealed class MonthViewBuilderTests
     [Fact]
     public void December2026_HasFiveRowsStartingOnTuesday()
     {
-        var view = MonthViewBuilder.Build(2026, 12, [], [], new TrackerSettings(), December9);
+        var view = MonthViewBuilder.Build(2026, 12, [], [], TestSettings.Create(), December9);
 
         Assert.Equal(5, view.Weeks.Count);
         Assert.Null(view.Weeks[0].Days[0]);
@@ -23,7 +23,7 @@ public sealed class MonthViewBuilderTests
     [Fact]
     public void December2026_RowsAreNumberedWithinMonthAndCarryIsoWeeks()
     {
-        var view = MonthViewBuilder.Build(2026, 12, [], [], new TrackerSettings(), December9);
+        var view = MonthViewBuilder.Build(2026, 12, [], [], TestSettings.Create(), December9);
 
         Assert.Equal([1, 2, 3, 4, 5], view.Weeks.Select(w => w.Index));
         Assert.Equal([49, 50, 51, 52, 53], view.Weeks.Select(w => w.IsoWeek));
@@ -32,7 +32,7 @@ public sealed class MonthViewBuilderTests
     [Fact]
     public void January2027_FirstRowBelongsToLastIsoWeekOf2026()
     {
-        var view = MonthViewBuilder.Build(2027, 1, [], [], new TrackerSettings(), December9);
+        var view = MonthViewBuilder.Build(2027, 1, [], [], TestSettings.Create(), December9);
 
         Assert.Equal((1, 53), (view.Weeks[0].Index, view.Weeks[0].IsoWeek));
         Assert.Equal((2, 1), (view.Weeks[1].Index, view.Weeks[1].IsoWeek));
@@ -47,7 +47,7 @@ public sealed class MonthViewBuilderTests
             new() { Date = new(2026, 12, 3), Status = DayStatus.AnnualLeave },
         ];
 
-        var view = MonthViewBuilder.Build(2026, 12, entries, [], new TrackerSettings(), December9);
+        var view = MonthViewBuilder.Build(2026, 12, entries, [], TestSettings.Create(), December9);
         var days = view.Weeks.SelectMany(w => w.Days).OfType<CalendarDay>().ToDictionary(d => d.Date);
 
         Assert.Equal(DayStatus.Office, days[new(2026, 12, 1)].Status);
@@ -62,7 +62,7 @@ public sealed class MonthViewBuilderTests
     [Fact]
     public void November2026_DaysBeforeTrackingStartAreUntracked()
     {
-        var view = MonthViewBuilder.Build(2026, 11, [], [], new TrackerSettings(), December9);
+        var view = MonthViewBuilder.Build(2026, 11, [], [], TestSettings.Create(), December9);
         var days = view.Weeks.SelectMany(w => w.Days).OfType<CalendarDay>().ToList();
 
         Assert.Equal(new DateOnly(2026, 11, 2), view.Weeks[0].Days[0]!.Date);

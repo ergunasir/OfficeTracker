@@ -120,7 +120,7 @@ public sealed class PlanSuggesterTests
 
     private static IReadOnlyList<DateOnly> Suggest(
         int year, int month, DayEntry[] entries, PublicHoliday[] holidays, DateOnly today) =>
-        PlanSuggester.Suggest(MonthViewBuilder.Build(year, month, entries, holidays, new TrackerSettings(), today));
+        PlanSuggester.Suggest(MonthViewBuilder.Build(year, month, entries, holidays, TestSettings.Create(), today));
 
     private static DayEntry Office(DateOnly date) => new() { Date = date, Status = DayStatus.Office };
 }

@@ -31,25 +31,33 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
         return await db.Settings.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? new TrackerSettings();
     }
 
-    public async Task SaveEntryAsync(DayEntry entry, CancellationToken cancellationToken = default)
+    public async Task SetEntriesAsync(IReadOnlyCollection<DateOnly> dates, DayStatus status, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(dates);
 
-        // One upsert statement, so two devices marking the same day at once cannot collide on the key.
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync(
-            $"""
-            INSERT INTO day_entries (date, status, note)
-            VALUES ({entry.Date}, {entry.Status.ToString()}, {entry.Note})
-            ON CONFLICT (date) DO UPDATE SET status = EXCLUDED.status, note = EXCLUDED.note
-            """,
-            cancellationToken);
-    }
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-    public async Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.DayEntries.Where(e => e.Date == day).ExecuteDeleteAsync(cancellationToken);
+        if (status == DayStatus.Home)
+        {
+            await db.DayEntries.Where(e => dates.Contains(e.Date)).ExecuteDeleteAsync(cancellationToken);
+        }
+        else
+        {
+            // An upsert per day, so two devices marking the same day at once cannot collide on the key.
+            foreach (var date in dates)
+            {
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"""
+                    INSERT INTO day_entries (date, status, note)
+                    VALUES ({date}, {status.ToString()}, NULL)
+                    ON CONFLICT (date) DO UPDATE SET status = EXCLUDED.status, note = NULL
+                    """,
+                    cancellationToken);
+            }
+        }
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task SaveSettingsAsync(TrackerSettings settings, CancellationToken cancellationToken = default)

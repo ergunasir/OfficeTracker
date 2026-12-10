@@ -18,17 +18,15 @@ public interface ITrackerRepository
 
     Task<TrackerSettings> GetSettingsAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Inserts the entry, or replaces the existing entry for the same date.</summary>
-    /// <param name="entry">The entry to store.</param>
+    /// <summary>
+    /// Sets the status of every given day in one transaction. <see cref="DayStatus.Home"/> is the
+    /// default and is stored as no entry, so it removes the days' entries.
+    /// </summary>
+    /// <param name="dates">The days to update.</param>
+    /// <param name="status">The status to store.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <returns>A task that completes when the entry is stored.</returns>
-    Task SaveEntryAsync(DayEntry entry, CancellationToken cancellationToken = default);
-
-    /// <summary>Removes the entry for the date, if there is one.</summary>
-    /// <param name="day">The date to clear.</param>
-    /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <returns>A task that completes when the entry is removed.</returns>
-    Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default);
+    /// <returns>A task that completes when the days are stored.</returns>
+    Task SetEntriesAsync(IReadOnlyCollection<DateOnly> dates, DayStatus status, CancellationToken cancellationToken = default);
 
     /// <summary>Stores the settings row.</summary>
     /// <param name="settings">The settings to store.</param>

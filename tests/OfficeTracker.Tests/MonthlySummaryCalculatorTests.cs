@@ -183,7 +183,7 @@ public sealed class MonthlySummaryCalculatorTests
         DateOnly today,
         TrackerSettings? settings = null,
         IEnumerable<PublicHoliday>? holidays = null) =>
-        MonthlySummaryCalculator.Calculate(year, month, entries, holidays ?? [], settings ?? new TrackerSettings(), today);
+        MonthlySummaryCalculator.Calculate(year, month, entries, holidays ?? [], settings ?? TestSettings.Create(), today);
 
     private static DayEntry Entry(DateOnly date, DayStatus status) => new() { Date = date, Status = status };
 

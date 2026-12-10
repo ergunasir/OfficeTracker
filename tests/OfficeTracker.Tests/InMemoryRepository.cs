@@ -17,7 +17,7 @@ internal sealed class InMemoryRepository : ITrackerRepository
     /// <summary>Gets the holidays the app shows, as <see cref="GetHolidaysAsync"/> returns them.</summary>
     public IEnumerable<PublicHoliday> VisibleHolidays => Holidays.Where(h => !h.IsHidden);
 
-    public TrackerSettings Settings { get; set; } = new();
+    public TrackerSettings Settings { get; set; } = TestSettings.Create();
 
     public Task<IReadOnlyList<DayEntry>> GetEntriesAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<DayEntry>>([.. Entries.Values.Where(e => e.Date >= firstDay && e.Date <= lastDay).OrderBy(e => e.Date)]);
@@ -28,15 +28,20 @@ internal sealed class InMemoryRepository : ITrackerRepository
     public Task<TrackerSettings> GetSettingsAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Settings);
 
-    public Task SaveEntryAsync(DayEntry entry, CancellationToken cancellationToken = default)
+    public Task SetEntriesAsync(IReadOnlyCollection<DateOnly> dates, DayStatus status, CancellationToken cancellationToken = default)
     {
-        Entries[entry.Date] = entry;
-        return Task.CompletedTask;
-    }
+        foreach (var date in dates)
+        {
+            if (status == DayStatus.Home)
+            {
+                Entries.Remove(date);
+            }
+            else
+            {
+                Entries[date] = new DayEntry { Date = date, Status = status };
+            }
+        }
 
-    public Task DeleteEntryAsync(DateOnly day, CancellationToken cancellationToken = default)
-    {
-        Entries.Remove(day);
         return Task.CompletedTask;
     }
 
