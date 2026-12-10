@@ -1,5 +1,7 @@
 # OfficeTracker
 
+[![CI](https://github.com/ergunasir/OfficeTracker/actions/workflows/ci.yml/badge.svg)](https://github.com/ergunasir/OfficeTracker/actions/workflows/ci.yml)
+
 A small personal app for planning and tracking office days under a hybrid work policy
 (for example, "35% of the month's working days in the office").
 
@@ -40,6 +42,9 @@ dotnet test
 ```
 
 xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`).
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request to `main`: Release build
+(warnings are errors), tests, a check that no EF migration is missing, and a Docker image build.
 
 ## How the target is calculated
 
