@@ -43,8 +43,10 @@ dotnet test
 
 xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`).
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request to `main`: Release build
-(warnings are errors), tests, a check that no EF migration is missing, and a Docker image build.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request to `main` and again after it merges:
+Release build (warnings are errors), tests, a check that no EF migration is missing, and a Docker image build.
+`main` accepts changes only through pull requests that pass these checks and the `user-story` check
+(`.github/workflows/user-story.yml`); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How the target is calculated
 
