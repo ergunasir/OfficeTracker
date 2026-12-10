@@ -144,6 +144,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             {
                 OfficeRatio = document.Settings.OfficeRatio,
                 RoundingTolerance = document.Settings.RoundingTolerance,
+                TrackingStartDate = document.Settings.TrackingStartDate,
             });
 
             foreach (var holiday in document.Holidays)
@@ -156,7 +157,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             throw new BackupException(BackupError.InvalidValue, ex);
         }
 
-        if (document.Entries.Any(e => !Enum.IsDefined(e.Status) || e.Note?.Length > MaxNoteLength))
+        if (document.Entries.Any(e => !Enum.IsDefined(e.Status) || e.Note?.Length > MaxNoteLength || !SupportedYears.Contains(e.Date)))
         {
             throw new BackupException(BackupError.InvalidValue);
         }

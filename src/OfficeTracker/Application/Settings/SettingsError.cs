@@ -19,4 +19,10 @@ public enum SettingsError
 
     /// <summary>Another holiday already uses the date.</summary>
     HolidayDateTaken,
+
+    /// <summary>A ratio or tolerance has more than three decimal places, which the database cannot store.</summary>
+    TooManyDecimals,
+
+    /// <summary>A date is outside the supported years (<see cref="Domain.SupportedYears"/>).</summary>
+    DateOutOfRange,
 }

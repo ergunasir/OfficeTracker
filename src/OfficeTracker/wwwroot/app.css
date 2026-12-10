@@ -292,3 +292,4 @@ button.link.danger { color: var(--bad); }
 }
 
 .app-error p { margin: 0 0 8px; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }

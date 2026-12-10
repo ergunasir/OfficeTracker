@@ -366,6 +366,12 @@
   <data name="SettingsError.HolidayDateTaken" xml:space="preserve">
     <value>There is already a holiday on that date.</value>
   </data>
+  <data name="SettingsError.TooManyDecimals" xml:space="preserve">
+    <value>The ratio and the tolerance can have at most three decimal places.</value>
+  </data>
+  <data name="SettingsError.DateOutOfRange" xml:space="preserve">
+    <value>The date must be between 2000 and 2100.</value>
+  </data>
   <data name="Backup.Title" xml:space="preserve">
     <value>Backup</value>
   </data>

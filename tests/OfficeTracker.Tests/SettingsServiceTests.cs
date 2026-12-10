@@ -27,6 +27,39 @@ public sealed class SettingsServiceTests
         Assert.Equal(expected, ex.Error);
     }
 
+    [Theory]
+    [InlineData(0.0004, 0.1, SettingsError.TooManyDecimals)]
+    [InlineData(0.35, 0.1234, SettingsError.TooManyDecimals)]
+    public async Task SaveSettings_RejectsValuesTheDatabaseWouldRound(double ratio, double tolerance, SettingsError expected)
+    {
+        var settings = new TrackerSettings { OfficeRatio = (decimal)ratio, RoundingTolerance = (decimal)tolerance };
+
+        var ex = await Assert.ThrowsAsync<SettingsValidationException>(() => _service.SaveSettingsAsync(settings, Ct));
+
+        Assert.Equal(expected, ex.Error);
+    }
+
+    [Theory]
+    [InlineData(1999, 12, 31)]
+    [InlineData(2101, 1, 1)]
+    public async Task SaveSettings_RejectsAStartDateOutsideTheSupportedYears(int year, int month, int day)
+    {
+        var settings = new TrackerSettings { TrackingStartDate = new(year, month, day) };
+
+        var ex = await Assert.ThrowsAsync<SettingsValidationException>(() => _service.SaveSettingsAsync(settings, Ct));
+
+        Assert.Equal(SettingsError.DateOutOfRange, ex.Error);
+    }
+
+    [Fact]
+    public async Task SaveHoliday_RejectsADateOutsideTheSupportedYears()
+    {
+        var ex = await Assert.ThrowsAsync<SettingsValidationException>(
+            () => _service.SaveHolidayAsync(new() { Date = new(3000, 1, 1), Name = "Uzak" }, null, Ct));
+
+        Assert.Equal(SettingsError.DateOutOfRange, ex.Error);
+    }
+
     [Fact]
     public async Task SaveSettings_StoresValidValues()
     {

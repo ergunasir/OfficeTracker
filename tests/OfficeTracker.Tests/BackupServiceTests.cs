@@ -57,6 +57,15 @@ public sealed class BackupServiceTests
         """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":5,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[]}""",
         BackupError.InvalidValue)]
     [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.0004,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"1900-01-01"},"holidays":[],"entries":[]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[{"date":"2200-01-01","status":"Office"}]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
         """{"format":"officetracker-backup","version":1,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[{"date":"2027-01-01","name":" "}],"entries":[]}""",
         BackupError.InvalidValue)]
     public async Task Parse_RejectsBadFiles(string json, BackupError expected)

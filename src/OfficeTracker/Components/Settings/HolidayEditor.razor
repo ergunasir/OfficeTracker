@@ -7,9 +7,9 @@
     <div class="card-head">
         <h2 id="holidays-title">@L["Holidays.Title"]</h2>
         <nav class="year-nav" aria-label="@L["Holidays.YearNav"]">
-            <button type="button" class="icon-btn" aria-label="@L["Holidays.PreviousYear"]" @onclick="() => ShowYearAsync(_year - 1)">‹</button>
+            <button type="button" class="icon-btn" aria-label="@L["Holidays.PreviousYear"]" disabled="@(_year <= SupportedYears.First)" @onclick="() => ShowYearAsync(_year - 1)">‹</button>
             <strong>@_year</strong>
-            <button type="button" class="icon-btn" aria-label="@L["Holidays.NextYear"]" @onclick="() => ShowYearAsync(_year + 1)">›</button>
+            <button type="button" class="icon-btn" aria-label="@L["Holidays.NextYear"]" disabled="@(_year >= SupportedYears.Last)" @onclick="() => ShowYearAsync(_year + 1)">›</button>
         </nav>
     </div>
 
@@ -108,7 +108,7 @@
 
     private async Task ShowYearAsync(int year)
     {
-        _year = year;
+        _year = SupportedYears.Clamp(year);
         _confirmDelete = null;
         _holidays = await SettingsService.GetHolidaysAsync(year);
     }

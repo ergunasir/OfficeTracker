@@ -96,7 +96,7 @@
     protected override async Task OnParametersSetAsync()
     {
         var today = MonthViews.Today;
-        var valid = Year is >= 2000 and <= 2100 && Month is >= 1 and <= 12;
+        var valid = Year is { } year && SupportedYears.Contains(year) && Month is >= 1 and <= 12;
         _year = valid ? Year!.Value : today.Year;
         _month = valid ? Month!.Value : today.Month;
 

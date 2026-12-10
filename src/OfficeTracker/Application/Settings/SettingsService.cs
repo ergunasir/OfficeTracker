@@ -26,6 +26,17 @@ public sealed class SettingsService(ITrackerRepository repository)
         {
             throw new SettingsValidationException(SettingsError.ToleranceOutOfRange);
         }
+
+        // Stored as numeric(4, 3): a fourth decimal would be rounded away silently (0.0004 → 0).
+        if (HasMoreThanThreeDecimals(settings.OfficeRatio) || HasMoreThanThreeDecimals(settings.RoundingTolerance))
+        {
+            throw new SettingsValidationException(SettingsError.TooManyDecimals);
+        }
+
+        if (!SupportedYears.Contains(settings.TrackingStartDate))
+        {
+            throw new SettingsValidationException(SettingsError.DateOutOfRange);
+        }
     }
 
     /// <summary>Checks a holiday's name; also used when restoring a backup.</summary>
@@ -42,6 +53,11 @@ public sealed class SettingsService(ITrackerRepository repository)
         if (holiday.Name.Length > MaxHolidayNameLength)
         {
             throw new SettingsValidationException(SettingsError.HolidayNameTooLong);
+        }
+
+        if (!SupportedYears.Contains(holiday.Date))
+        {
+            throw new SettingsValidationException(SettingsError.DateOutOfRange);
         }
     }
 
@@ -89,4 +105,6 @@ public sealed class SettingsService(ITrackerRepository repository)
 
     public Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default) =>
         repository.DeleteHolidayAsync(day, cancellationToken);
+
+    private static bool HasMoreThanThreeDecimals(decimal value) => decimal.Round(value, 3) != value;
 }
