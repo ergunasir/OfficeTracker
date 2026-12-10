@@ -36,6 +36,9 @@
   <data name="Common.Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Picker.HomeHint" xml:space="preserve">
+    <value>default · clears the mark</value>
+  </data>
   <data name="Status.Office" xml:space="preserve">
     <value>Office</value>
   </data>

@@ -17,6 +17,10 @@
                     disabled="@Busy"
                     @onclick="() => OnPick.InvokeAsync(status)">
                 @Labels.Status(L, status)
+                @if (status == DayStatus.Home)
+                {
+                    <span class="hint">@L["Picker.HomeHint"]</span>
+                }
             </button>
         }
     </div>

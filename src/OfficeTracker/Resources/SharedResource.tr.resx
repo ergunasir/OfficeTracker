@@ -36,6 +36,9 @@
   <data name="Common.Close" xml:space="preserve">
     <value>Kapat</value>
   </data>
+  <data name="Picker.HomeHint" xml:space="preserve">
+    <value>varsayılan · boşaltır</value>
+  </data>
   <data name="Status.Office" xml:space="preserve">
     <value>Ofis</value>
   </data>
