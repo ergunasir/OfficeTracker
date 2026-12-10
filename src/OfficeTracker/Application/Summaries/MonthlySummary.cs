@@ -15,7 +15,10 @@ namespace OfficeTracker.Application.Summaries;
 /// <param name="AttendedDays">Office days up to and including today.</param>
 /// <param name="PlannedDays">Office days after today.</param>
 /// <param name="RemainingDays">Office days still to plan to reach the target.</param>
-/// <param name="AvailableDays">Unplanned working days after today that could still be office days.</param>
+/// <param name="AvailableDays">
+/// Unmarked days after today that could still be office days, half-day eves included; the same days
+/// <see cref="Planning.PlanSuggester.IsCandidate"/> accepts.
+/// </param>
 /// <param name="Status">Where the month stands against its target.</param>
 public sealed record MonthlySummary(
     int Year,

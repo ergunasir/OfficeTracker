@@ -56,9 +56,11 @@ public sealed class PlanSuggesterTests
     }
 
     [Fact]
-    public void SkipsTodayLeaveHalfDaysAndUsesFridaysLast()
+    public void SkipsTodayAndLeave_ButSuggestsHalfDayEves()
     {
-        // Week of 28 December: Mon leave, Tue half-day eve, so Wed and Thu come before Fri.
+        // Target 8 (21.5 base days); 2 attended and 4 planned, so 2 more are needed. The week of
+        // 7 December gets the first pick after today; the week of 28 December (Mon leave, Tue eve)
+        // gets the eve, the earliest free day of that week.
         DayEntry[] entries =
         [
             Office(new(2026, 12, 1)), Office(new(2026, 12, 2)),
@@ -70,10 +72,42 @@ public sealed class PlanSuggesterTests
 
         var picks = Suggest(2026, 12, entries, holidays, new(2026, 12, 7));
 
-        Assert.DoesNotContain(new DateOnly(2026, 12, 7), picks);
-        Assert.DoesNotContain(new DateOnly(2026, 12, 28), picks);
-        Assert.DoesNotContain(new DateOnly(2026, 12, 29), picks);
-        Assert.Contains(new DateOnly(2026, 12, 30), picks);
+        Assert.Equal([new(2026, 12, 8), new(2026, 12, 29)], picks);
+    }
+
+    [Fact]
+    public void FridaysComeLastWithinAWeek()
+    {
+        // Only the week of 21 December is tracked and free; 80% of 5 days needs 4 picks.
+        DayEntry[] leave = [.. Enumerable.Range(28, 4).Select(day => new DayEntry { Date = new(2026, 12, day), Status = DayStatus.AnnualLeave })];
+        var settings = new TrackerSettings { TrackingStartDate = new(2026, 12, 21), OfficeRatio = 0.8m };
+
+        var view = MonthViewBuilder.Build(2026, 12, leave, [], settings, new(2026, 12, 18));
+
+        Assert.Equal([new(2026, 12, 21), new(2026, 12, 22), new(2026, 12, 23), new(2026, 12, 24)], PlanSuggester.Suggest(view));
+    }
+
+    [Theory]
+    [InlineData(2026, 10, 2026, 10, 5)]
+    [InlineData(2026, 10, 2026, 10, 27)]
+    [InlineData(2026, 11, 2026, 11, 2)]
+    [InlineData(2026, 12, 2026, 12, 7)]
+    [InlineData(2027, 3, 2027, 3, 1)]
+    public void AvailableDays_MatchTheSuggestionCandidates(int year, int month, int todayYear, int todayMonth, int todayDay)
+    {
+        PublicHoliday[] holidays =
+        [
+            new() { Date = new(2026, 10, 28), Name = "Cumhuriyet Bayramı Arifesi", IsHalfDay = true },
+            new() { Date = new(2026, 10, 29), Name = "Cumhuriyet Bayramı" },
+            new() { Date = new(2027, 3, 8), Name = "Ramazan Bayramı Arifesi", IsHalfDay = true },
+            new() { Date = new(2027, 3, 9), Name = "Ramazan Bayramı 1. Gün" },
+        ];
+        DayEntry[] entries = [new() { Date = new(2026, 12, 10), Status = DayStatus.SickLeave }, Office(new(2026, 12, 11))];
+        var settings = new TrackerSettings { TrackingStartDate = new(2026, 10, 1) };
+
+        var view = MonthViewBuilder.Build(year, month, entries, holidays, settings, new DateOnly(todayYear, todayMonth, todayDay));
+
+        Assert.Equal(view.Summary.AvailableDays, view.Weeks.SelectMany(w => w.Days).Count(PlanSuggester.IsCandidate));
     }
 
     [Fact]
