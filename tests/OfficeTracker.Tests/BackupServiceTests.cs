@@ -24,8 +24,8 @@ public sealed class BackupServiceTests
         await new BackupService(target, TimeProvider.System).RestoreAsync(document, Ct);
 
         Assert.Equal(0.4m, target.Settings.OfficeRatio);
-        var holiday = Assert.Single(target.Holidays);
-        Assert.True(holiday is { IsHalfDay: true, IsProvisional: true, Name: "Arife" });
+        var holiday = Assert.Single(target.VisibleHolidays);
+        Assert.True(holiday is { IsHalfDay: true, IsProvisional: true, Name: "Arife", Source: HolidaySource.User });
         Assert.Equal([new(2026, 12, 1), new(2026, 12, 2)], target.Entries.Keys.Order());
         Assert.Equal("grip", target.Entries[new(2026, 12, 2)].Note);
     }

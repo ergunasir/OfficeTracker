@@ -1,3 +1,4 @@
+using OfficeTracker.Application.Holidays;
 using OfficeTracker.Application.Settings;
 using OfficeTracker.Domain;
 
@@ -42,10 +43,43 @@ public sealed class SettingsServiceTests
 
         await _service.SaveHolidayAsync(new() { Date = new(2027, 3, 8), Name = "  Arife  ", IsHalfDay = true }, new DateOnly(2027, 3, 9), Ct);
 
-        var holiday = Assert.Single(_repository.Holidays);
+        var holiday = Assert.Single(_repository.VisibleHolidays);
         Assert.Equal(new DateOnly(2027, 3, 8), holiday.Date);
         Assert.Equal("Arife", holiday.Name);
         Assert.False(holiday.IsProvisional);
+        Assert.Equal(HolidaySource.User, holiday.Source);
+    }
+
+    [Fact]
+    public async Task DeleteHoliday_OnACatalogDate_HidesItSoTheCatalogDoesNotBringItBack()
+    {
+        _repository.Holidays.Add(HolidayCatalog.Entries.First(h => h.Date == new DateOnly(2027, 1, 1)).ToHoliday());
+
+        await _service.DeleteHolidayAsync(new DateOnly(2027, 1, 1), Ct);
+
+        Assert.Empty(await _service.GetHolidaysAsync(2027, Ct));
+        Assert.True(Assert.Single(_repository.Holidays) is { IsHidden: true, Source: HolidaySource.Catalog });
+        Assert.DoesNotContain(HolidayCatalogSync.Apply(_repository.Holidays, HolidayCatalog.Entries).Added, h => h.Date == new DateOnly(2027, 1, 1));
+    }
+
+    [Fact]
+    public async Task DeleteHoliday_OnAUserDate_DeletesIt()
+    {
+        _repository.Holidays.Add(new() { Date = new(2027, 2, 1), Name = "Şirket tatili", Source = HolidaySource.User });
+
+        await _service.DeleteHolidayAsync(new DateOnly(2027, 2, 1), Ct);
+
+        Assert.Empty(_repository.Holidays);
+    }
+
+    [Fact]
+    public async Task SaveHoliday_OnAHiddenDate_ShowsItAgainAsTheUsersVersion()
+    {
+        _repository.Holidays.Add(new() { Date = new(2027, 1, 1), Name = "Yılbaşı", Source = HolidaySource.Catalog, IsHidden = true });
+
+        await _service.SaveHolidayAsync(new() { Date = new(2027, 1, 1), Name = "Yeni yıl" }, null, Ct);
+
+        Assert.True(Assert.Single(_repository.Holidays) is { IsHidden: false, Source: HolidaySource.User, Name: "Yeni yıl" });
     }
 
     [Fact]

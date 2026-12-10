@@ -96,10 +96,9 @@ namespace OfficeTracker.Infrastructure.Persistence.Migrations
                     { new DateOnly(2027, 10, 29), false, "Cumhuriyet Bayramı" }
                 });
 
-            migrationBuilder.InsertData(
-                table: "settings",
-                columns: new[] { "id", "exclude_annual_leave_from_base", "exclude_sick_leave_from_base", "office_ratio", "rounding_tolerance", "tracking_start_date" },
-                values: new object[] { 1, true, true, 0.35m, 0.1m, new DateOnly(2026, 11, 16) });
+            // The settings row used to be seeded here with the author's own start date. Removed so a
+            // fresh install gets it from the startup sync (ReferenceData), starting at the current month.
+            // Databases that already ran this migration are not affected.
         }
 
         /// <inheritdoc />

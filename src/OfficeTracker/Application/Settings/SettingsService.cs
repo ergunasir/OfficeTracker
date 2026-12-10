@@ -71,6 +71,10 @@ public sealed class SettingsService(ITrackerRepository repository)
         holiday.Name = holiday.Name?.Trim() ?? string.Empty;
         Validate(holiday);
 
+        // Anything saved here is the user's version, which catalog updates leave alone.
+        holiday.Source = HolidaySource.User;
+        holiday.IsHidden = false;
+
         if (holiday.Date != previousDate)
         {
             var taken = await repository.GetHolidaysAsync(holiday.Date, holiday.Date, cancellationToken);

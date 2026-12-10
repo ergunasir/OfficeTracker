@@ -1,23 +1,21 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using OfficeTracker.Domain;
-using OfficeTracker.Infrastructure.Persistence;
+using OfficeTracker.Application.Holidays;
 
 namespace OfficeTracker.Tests;
 
 /// <summary>
-/// Guards the seeded holiday list, which is copied from the official Diyanet "Resmi Tatiller" pages.
+/// Guards the built-in holiday catalog, which is copied from the official Diyanet "Resmi Tatiller" pages.
 /// </summary>
-public sealed class HolidaySeedTests
+public sealed class HolidayCatalogTests
 {
-    private static readonly IReadOnlyList<PublicHoliday> Seed = LoadSeed();
+    private static readonly IReadOnlyList<CatalogHoliday> Seed = HolidayCatalog.Entries;
 
     [Fact]
     public void Covers2026To2035WithOfficialDatesOnly()
     {
         Assert.Equal(Enumerable.Range(2026, 10), Seed.Select(h => h.Date.Year).Distinct().Order());
-        Assert.DoesNotContain(Seed, h => h.IsProvisional);
+        Assert.Equal(171, Seed.Count);
+        Assert.Equal(Seed.Count, Seed.Select(h => h.Date).Distinct().Count());
+        Assert.Equal(Seed.OrderBy(h => h.Date), Seed);
         Assert.All(Seed, h => Assert.InRange(h.Name.Length, 1, 100));
     }
 
@@ -57,24 +55,7 @@ public sealed class HolidaySeedTests
         });
     }
 
-    private static PublicHoliday? Find(int year, int month, int day) => Find(new DateOnly(year, month, day));
+    private static CatalogHoliday? Find(int year, int month, int day) => Find(new DateOnly(year, month, day));
 
-    private static PublicHoliday? Find(DateOnly date) => Seed.SingleOrDefault(h => h.Date == date);
-
-    private static List<PublicHoliday> LoadSeed()
-    {
-        // Building the model needs no database connection.
-        var options = new DbContextOptionsBuilder<OfficeTrackerDbContext>().UseNpgsql("Host=unused").Options;
-        using var context = new OfficeTrackerDbContext(options);
-        var rows = context.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(PublicHoliday))!.GetSeedData();
-        return rows.Select(ToHoliday).ToList();
-    }
-
-    private static PublicHoliday ToHoliday(IDictionary<string, object?> row) => new()
-    {
-        Date = (DateOnly)row[nameof(PublicHoliday.Date)]!,
-        Name = (string)row[nameof(PublicHoliday.Name)]!,
-        IsHalfDay = row.TryGetValue(nameof(PublicHoliday.IsHalfDay), out var half) && half is true,
-        IsProvisional = row.TryGetValue(nameof(PublicHoliday.IsProvisional), out var provisional) && provisional is true,
-    };
+    private static CatalogHoliday? Find(DateOnly date) => Seed.SingleOrDefault(h => h.Date == date);
 }

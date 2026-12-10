@@ -17,6 +17,7 @@ internal sealed class TrackerSettingsConfiguration : IEntityTypeConfiguration<Tr
         builder.Property(s => s.ExcludeSickLeaveFromBase).HasColumnName("exclude_sick_leave_from_base");
         builder.Property(s => s.TrackingStartDate).HasColumnName("tracking_start_date");
 
-        builder.HasData(new TrackerSettings());
+        // No seed row: ReferenceData creates it at startup only when it is missing, so a changed
+        // default in code never overwrites saved settings.
     }
 }

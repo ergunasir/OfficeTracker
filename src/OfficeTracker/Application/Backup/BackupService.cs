@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using OfficeTracker.Application.Holidays;
 using OfficeTracker.Application.Settings;
 using OfficeTracker.Domain;
 
@@ -104,9 +105,10 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             TrackingStartDate = document.Settings.TrackingStartDate,
         };
 
-        var holidays = document.Holidays
+        var restored = document.Holidays
             .Select(h => new PublicHoliday { Date = h.Date, Name = h.Name.Trim(), IsHalfDay = h.IsHalfDay, IsProvisional = h.IsProvisional })
             .ToList();
+        var holidays = HolidayCatalogSync.ForRestore(restored, HolidayCatalog.Entries);
 
         // Home is the default and is never stored, so such rows are dropped.
         var entries = document.Entries

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using OfficeTracker.Application;
+using OfficeTracker.Application.Holidays;
 using OfficeTracker.Domain;
 
 namespace OfficeTracker.Infrastructure.Persistence;
@@ -19,7 +20,7 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         return await db.PublicHolidays.AsNoTracking()
-            .Where(h => h.Date >= firstDay && h.Date <= lastDay)
+            .Where(h => !h.IsHidden && h.Date >= firstDay && h.Date <= lastDay)
             .OrderBy(h => h.Date)
             .ToListAsync(cancellationToken);
     }
@@ -74,9 +75,10 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
 
         if (previousDate is { } previous && previous != holiday.Date)
         {
-            await db.PublicHolidays.Where(h => h.Date == previous).ExecuteDeleteAsync(cancellationToken);
+            await RemoveHolidayAsync(db, previous, cancellationToken);
         }
 
+        // The date may hold a hidden row the user removed earlier; it is reused.
         var existing = await db.PublicHolidays.FindAsync([holiday.Date], cancellationToken);
         if (existing is null)
         {
@@ -87,6 +89,8 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
             existing.Name = holiday.Name;
             existing.IsHalfDay = holiday.IsHalfDay;
             existing.IsProvisional = holiday.IsProvisional;
+            existing.Source = holiday.Source;
+            existing.IsHidden = holiday.IsHidden;
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -96,7 +100,7 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
     public async Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await db.PublicHolidays.Where(h => h.Date == day).ExecuteDeleteAsync(cancellationToken);
+        await RemoveHolidayAsync(db, day, cancellationToken);
     }
 
     public async Task ReplaceAllAsync(
@@ -123,4 +127,10 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
+
+    // Catalog dates are hidden rather than deleted, so the startup sync does not add them again.
+    private static Task<int> RemoveHolidayAsync(OfficeTrackerDbContext db, DateOnly day, CancellationToken cancellationToken) =>
+        HolidayCatalog.Contains(day)
+            ? db.PublicHolidays.Where(h => h.Date == day).ExecuteUpdateAsync(s => s.SetProperty(h => h.IsHidden, true), cancellationToken)
+            : db.PublicHolidays.Where(h => h.Date == day).ExecuteDeleteAsync(cancellationToken);
 }

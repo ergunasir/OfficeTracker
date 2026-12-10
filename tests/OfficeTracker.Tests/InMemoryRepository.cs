@@ -1,4 +1,5 @@
 using OfficeTracker.Application;
+using OfficeTracker.Application.Holidays;
 using OfficeTracker.Domain;
 
 namespace OfficeTracker.Tests;
@@ -10,7 +11,11 @@ internal sealed class InMemoryRepository : ITrackerRepository
 {
     public Dictionary<DateOnly, DayEntry> Entries { get; } = [];
 
+    /// <summary>Gets every stored holiday, hidden ones included.</summary>
     public List<PublicHoliday> Holidays { get; } = [];
+
+    /// <summary>Gets the holidays the app shows, as <see cref="GetHolidaysAsync"/> returns them.</summary>
+    public IEnumerable<PublicHoliday> VisibleHolidays => Holidays.Where(h => !h.IsHidden);
 
     public TrackerSettings Settings { get; set; } = new();
 
@@ -18,7 +23,7 @@ internal sealed class InMemoryRepository : ITrackerRepository
         Task.FromResult<IReadOnlyList<DayEntry>>([.. Entries.Values.Where(e => e.Date >= firstDay && e.Date <= lastDay).OrderBy(e => e.Date)]);
 
     public Task<IReadOnlyList<PublicHoliday>> GetHolidaysAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<PublicHoliday>>([.. Holidays.Where(h => h.Date >= firstDay && h.Date <= lastDay).OrderBy(h => h.Date)]);
+        Task.FromResult<IReadOnlyList<PublicHoliday>>([.. VisibleHolidays.Where(h => h.Date >= firstDay && h.Date <= lastDay).OrderBy(h => h.Date)]);
 
     public Task<TrackerSettings> GetSettingsAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Settings);
@@ -43,14 +48,19 @@ internal sealed class InMemoryRepository : ITrackerRepository
 
     public Task SaveHolidayAsync(PublicHoliday holiday, DateOnly? previousDate, CancellationToken cancellationToken = default)
     {
-        Holidays.RemoveAll(h => h.Date == holiday.Date || h.Date == previousDate);
+        if (previousDate is { } previous && previous != holiday.Date)
+        {
+            Remove(previous);
+        }
+
+        Holidays.RemoveAll(h => h.Date == holiday.Date);
         Holidays.Add(holiday);
         return Task.CompletedTask;
     }
 
     public Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default)
     {
-        Holidays.RemoveAll(h => h.Date == day);
+        Remove(day);
         return Task.CompletedTask;
     }
 
@@ -70,5 +80,18 @@ internal sealed class InMemoryRepository : ITrackerRepository
         }
 
         return Task.CompletedTask;
+    }
+
+    // Same rule as the real repository: catalog dates are hidden, other dates are deleted.
+    private void Remove(DateOnly day)
+    {
+        if (HolidayCatalog.Contains(day))
+        {
+            Holidays.ForEach(h => h.IsHidden |= h.Date == day);
+        }
+        else
+        {
+            Holidays.RemoveAll(h => h.Date == day);
+        }
     }
 }
