@@ -50,8 +50,10 @@ target       = base days × office ratio, rounded up unless the fraction is belo
 ```
 
 With the defaults (35%, tolerance 0.1): 23 working days → 8.05 → **8**; 18 base days → 6.3 → **7**.
-Official public holidays for 2026–2035 are seeded from the Diyanet "Resmi Tatiller" lists; no external
-holiday service is called. Holidays can be edited on the settings page.
+Official public holidays for 2026–2035 come from the Diyanet "Resmi Tatiller" lists, built into the app
+(`HolidayCatalog`); no external holiday service is called. They are synced into the database at startup,
+and your own changes on the settings page always win: edited holidays are kept as they are and removed
+ones stay removed when the built-in list is updated.
 
 ## Languages
 
