@@ -4,8 +4,10 @@ using OfficeTracker.Endpoints;
 using OfficeTracker.Infrastructure;
 using OfficeTracker.Infrastructure.Persistence;
 using OfficeTracker.Localization;
+using OfficeTracker.Web;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -20,6 +22,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }
 
+app.UseSecurityHeaders();
 app.UseAppLocalization();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();

@@ -1,4 +1,5 @@
 @using System.Globalization
+@using OfficeTracker.Web
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 
@@ -10,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["OfficeTracker.styles.css"]" />
-    <ImportMap />
+    <ImportMap nonce="@SecurityHeaders.Nonce(HttpContext)" />
     <HeadOutlet />
 </head>
 
@@ -21,3 +22,8 @@
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+}
