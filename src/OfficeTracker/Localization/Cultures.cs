@@ -12,6 +12,19 @@ public static class Cultures
 
     public static readonly IReadOnlyList<string> Supported = ["en", "tr"];
 
+    /// <summary>
+    /// Returns whether the URL is a path on this site, using the same rules as ASP.NET Core's
+    /// <c>Url.IsLocalUrl</c>: it starts with one slash, not "//" or "/\", and has no control characters.
+    /// Anything else would be an open redirect, or make <c>LocalRedirect</c> throw.
+    /// </summary>
+    /// <param name="url">The return URL from the query string.</param>
+    /// <returns>True for a safe local path.</returns>
+    public static bool IsLocalPath(string? url) =>
+        url is { Length: > 0 }
+        && url[0] == '/'
+        && (url.Length == 1 || (url[1] != '/' && url[1] != '\\'))
+        && !url.Any(char.IsControl);
+
     public static bool IsSupported(string? culture) =>
         culture is not null && Supported.Contains(culture, StringComparer.OrdinalIgnoreCase);
 
@@ -56,11 +69,7 @@ public static class Cultures
                     });
             }
 
-            // Only local paths, to avoid an open redirect.
-            var target = returnUrl is { Length: > 0 } && returnUrl[0] == '/' && !returnUrl.StartsWith("//", StringComparison.Ordinal)
-                ? returnUrl
-                : "/";
-            return Results.LocalRedirect(target);
+            return Results.LocalRedirect(IsLocalPath(returnUrl) ? returnUrl! : "/");
         });
 
         return app;
