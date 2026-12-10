@@ -81,3 +81,7 @@ src/OfficeTracker/
   Infrastructure/  EF Core, persistence
   Components/      Blazor UI
 ```
+
+## License
+
+[MIT](LICENSE)
