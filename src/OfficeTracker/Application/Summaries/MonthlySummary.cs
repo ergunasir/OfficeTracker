@@ -33,6 +33,9 @@ public sealed record MonthlySummary(
     int AvailableDays,
     SummaryStatus Status)
 {
+    /// <summary>Gets the office days still to attend to reach the target, planned or not.</summary>
+    public int DaysToAttend => Math.Max(0, Target - AttendedDays);
+
     /// <summary>Gets the share of base days covered by attended and planned office days.</summary>
     public decimal ProjectedRatio => BaseDays > 0 ? (AttendedDays + PlannedDays) / BaseDays : 0m;
 

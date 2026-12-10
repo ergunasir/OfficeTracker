@@ -141,11 +141,14 @@
   <data name="Summary.Attended" xml:space="preserve">
     <value>Gidilen</value>
   </data>
+  <data name="Summary.ToAttend" xml:space="preserve">
+    <value>Gidilecek</value>
+  </data>
   <data name="Summary.Planned" xml:space="preserve">
     <value>Planlanan</value>
   </data>
-  <data name="Summary.Remaining" xml:space="preserve">
-    <value>Kalan</value>
+  <data name="Summary.LeftToPlan" xml:space="preserve">
+    <value>Planlanacak</value>
   </data>
   <data name="Summary.Available" xml:space="preserve">
     <value>Uygun gün</value>

@@ -29,6 +29,28 @@ public sealed class MonthlySummaryCalculatorTests
     }
 
     [Fact]
+    public void December2026_TwoAttendedSixPlanned_SixToAttendNoneLeftToPlan()
+    {
+        var summary = Calculate(2026, 12, DecemberOfficeDays(1, 8, 14, 15, 21, 22, 28, 29), today: new(2026, 12, 10));
+
+        Assert.Equal(8, summary.Target);
+        Assert.Equal(2, summary.AttendedDays);
+        Assert.Equal(6, summary.DaysToAttend);
+        Assert.Equal(6, summary.PlannedDays);
+        Assert.Equal(0, summary.RemainingDays);
+        Assert.Equal(SummaryStatus.OnTrack, summary.Status);
+    }
+
+    [Fact]
+    public void DaysToAttend_IsZeroOnceTheTargetIsMet()
+    {
+        var summary = Calculate(2026, 12, DecemberOfficeDays(1, 2, 3, 4, 7, 8, 9, 10, 11), today: new(2026, 12, 11));
+
+        Assert.Equal(9, summary.AttendedDays);
+        Assert.Equal(0, summary.DaysToAttend);
+    }
+
+    [Fact]
     public void December2026_FiveDaysAnnualLeave_TargetIsSevenOfEighteen()
     {
         var summary = Calculate(2026, 12, Range(new(2026, 12, 21), new(2026, 12, 25), DayStatus.AnnualLeave), today: December9);
@@ -164,6 +186,9 @@ public sealed class MonthlySummaryCalculatorTests
         MonthlySummaryCalculator.Calculate(year, month, entries, holidays ?? [], settings ?? new TrackerSettings(), today);
 
     private static DayEntry Entry(DateOnly date, DayStatus status) => new() { Date = date, Status = status };
+
+    private static DayEntry[] DecemberOfficeDays(params int[] days) =>
+        [.. days.Select(day => Entry(new(2026, 12, day), DayStatus.Office))];
 
     /// <summary>Creates entries for every weekday in the inclusive range.</summary>
     private static DayEntry[] Range(DateOnly first, DateOnly last, DayStatus status)
