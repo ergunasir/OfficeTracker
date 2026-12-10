@@ -1,0 +1,36 @@
+name: User story
+
+# pull_request_target runs this file as it is on main, not as the pull request changed it,
+# so a contributor cannot edit the check to pass. It never checks out the pull request's code.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: user-story-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  user-story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The base branch only: the script that runs is the reviewed one on main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Require a linked user story
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: .github/scripts/check-user-story.sh
