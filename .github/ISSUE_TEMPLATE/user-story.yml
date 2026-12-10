@@ -1,0 +1,47 @@
+name: User story
+description: Describe a change you want before you open a pull request for it.
+labels: ["user-story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pull requests from contributors need an open user story. Describe the change here first,
+        then reference this issue from your pull request with `Closes #<number>`.
+  - type: input
+    id: role
+    attributes:
+      label: As a
+      description: Who needs this change?
+      placeholder: an employee who plans office days
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: I want
+      description: What should the app do?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: So that
+      description: Why is it needed? What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How will we know the change is done? One criterion per line.
+      placeholder: |
+        - Given ..., when ..., then ...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Screens, edge cases, data changes, anything else worth knowing.
+    validations:
+      required: false

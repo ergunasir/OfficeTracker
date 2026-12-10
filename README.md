@@ -91,6 +91,11 @@ src/OfficeTracker/
   Components/      Blazor UI
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Every change goes through a pull request; contributors
+link an open user story issue.
+
 ## License
 
 [MIT](LICENSE)
