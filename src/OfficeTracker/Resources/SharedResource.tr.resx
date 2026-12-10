@@ -388,7 +388,10 @@
     <value>{0} tarihli yedek: {1} işaretli gün, {2} tatil.</value>
   </data>
   <data name="Backup.Warning" xml:space="preserve">
-    <value>Geri yükleme şu anki tüm günleri, tatilleri ve ayarları bu dosyadakilerle değiştirir. Gerekebilirse önce mevcut verinin yedeğini indir.</value>
+    <value>Geri yükleme şu anki tüm günleri, tatilleri ve ayarları bu dosyadakilerle değiştirir ve geri alınamaz. Geri dönebilmek için önce mevcut verini indir.</value>
+  </data>
+  <data name="Backup.DownloadCurrentFirst" xml:space="preserve">
+    <value>Önce mevcut verini indir</value>
   </data>
   <data name="Backup.Confirm" xml:space="preserve">
     <value>Verilerimi değiştir</value>

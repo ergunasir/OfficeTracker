@@ -388,7 +388,10 @@
     <value>Backup from {0}: {1} marked days, {2} holidays.</value>
   </data>
   <data name="Backup.Warning" xml:space="preserve">
-    <value>Restoring replaces all current days, holidays and settings with this file. Download a backup of the current data first if you may need it.</value>
+    <value>Restoring replaces all current days, holidays and settings with this file and cannot be undone. Download your current data first so you can go back.</value>
+  </data>
+  <data name="Backup.DownloadCurrentFirst" xml:space="preserve">
+    <value>Download current data first</value>
   </data>
   <data name="Backup.Confirm" xml:space="preserve">
     <value>Replace my data</value>

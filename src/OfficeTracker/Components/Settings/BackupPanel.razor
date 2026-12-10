@@ -17,6 +17,7 @@
             <p>@L["Backup.Summary", _pending.ExportedAt.ToString("g", System.Globalization.CultureInfo.CurrentCulture), _pending.Entries.Count, _pending.Holidays.Count]</p>
             <p class="notice warn">@L["Backup.Warning"]</p>
             <div class="form-actions">
+                <a class="text-btn primary" href="/backup" download data-enhance-nav="false">@L["Backup.DownloadCurrentFirst"]</a>
                 <button type="button" class="text-btn danger" disabled="@_busy" @onclick="RestoreAsync">@L["Backup.Confirm"]</button>
                 <button type="button" class="text-btn" disabled="@_busy" @onclick="Reset">@L["Common.Cancel"]</button>
             </div>
