@@ -23,6 +23,22 @@ internal static class Labels
 
     public static string Status(IStringLocalizer l, DayStatus status) => l[$"Status.{status}"];
 
+    /// <summary>Picks the stored holiday name for the current UI language; see <see cref="Domain.HolidayName.Pick"/>.</summary>
+    /// <param name="names">The holiday's names.</param>
+    /// <returns>The name to show.</returns>
+    public static string HolidayName(IEnumerable<HolidayName> names) =>
+        Domain.HolidayName.Pick(names, CultureInfo.CurrentUICulture.Name);
+
+    /// <summary>Gets a language's own name with a capital first letter, such as "English" or "Türkçe".</summary>
+    /// <param name="language">A code from <see cref="Languages.Supported"/>.</param>
+    /// <returns>The display name.</returns>
+    public static string LanguageName(string language)
+    {
+        var culture = CultureInfo.GetCultureInfo(language);
+        var name = culture.NativeName;
+        return name.Length == 0 ? language : char.ToUpper(name[0], culture) + name[1..];
+    }
+
     public static string StatusCss(DayStatus status) => status switch
     {
         DayStatus.Office => "office",

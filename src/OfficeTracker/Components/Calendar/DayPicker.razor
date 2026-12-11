@@ -4,9 +4,9 @@
 <div class="backdrop" @onclick="OnClose"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <h2 id="picker-title">@Labels.LongDate(L, Day.Date)</h2>
-    @if (Day.HolidayName is not null)
+    @if (Day.HolidayNames is { } holidayNames)
     {
-        <p class="muted">@L["Calendar.HalfDayNote", Day.HolidayName]</p>
+        <p class="muted">@L["Calendar.HalfDayNote", Labels.HolidayName(holidayNames)]</p>
     }
 
     <div class="options">

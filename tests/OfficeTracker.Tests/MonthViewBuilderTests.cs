@@ -76,8 +76,8 @@ public sealed class MonthViewBuilderTests
     {
         PublicHoliday[] holidays =
         [
-            new() { Date = new(2026, 10, 28), Name = "Cumhuriyet Bayramı Arifesi", IsHalfDay = true },
-            new() { Date = new(2026, 10, 29), Name = "Cumhuriyet Bayramı" },
+            new() { Date = new(2026, 10, 28), Names = [new("tr", "Cumhuriyet Bayramı Arifesi")], IsHalfDay = true },
+            new() { Date = new(2026, 10, 29), Names = [new("tr", "Cumhuriyet Bayramı")] },
         ];
         var settings = new TrackerSettings { TrackingStartDate = new(2026, 1, 1) };
 
@@ -88,6 +88,7 @@ public sealed class MonthViewBuilderTests
         Assert.True(days[new(2026, 10, 28)].CanBeMarked);
         Assert.Equal(DayKind.Holiday, days[new(2026, 10, 29)].Kind);
         Assert.False(days[new(2026, 10, 29)].CanBeMarked);
-        Assert.Equal("Cumhuriyet Bayramı", days[new(2026, 10, 29)].HolidayName);
+        Assert.Equal("Cumhuriyet Bayramı", Assert.Single(days[new(2026, 10, 29)].HolidayNames!).Name);
+        Assert.Null(days[new(2026, 10, 30)].HolidayNames);
     }
 }

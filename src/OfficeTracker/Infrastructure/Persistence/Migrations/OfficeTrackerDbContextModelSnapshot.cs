@@ -81,12 +81,6 @@ namespace OfficeTracker.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_provisional");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("name");
-
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -132,6 +126,36 @@ namespace OfficeTracker.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_settings_singleton", "id = 1");
                         });
+                });
+
+            modelBuilder.Entity("OfficeTracker.Domain.PublicHoliday", b =>
+                {
+                    b.OwnsMany("OfficeTracker.Domain.HolidayName", "Names", b1 =>
+                        {
+                            b1.Property<DateOnly>("HolidayDate")
+                                .HasColumnType("date")
+                                .HasColumnName("holiday_date");
+
+                            b1.Property<string>("Language")
+                                .HasMaxLength(16)
+                                .HasColumnType("character varying(16)")
+                                .HasColumnName("language");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("name");
+
+                            b1.HasKey("HolidayDate", "Language");
+
+                            b1.ToTable("public_holiday_names", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("HolidayDate");
+                        });
+
+                    b.Navigation("Names");
                 });
 #pragma warning restore 612, 618
         }

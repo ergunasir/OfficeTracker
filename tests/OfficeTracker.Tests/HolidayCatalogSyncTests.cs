@@ -10,8 +10,8 @@ public sealed class HolidayCatalogSyncTests
 
     private static readonly CatalogHoliday[] Catalog =
     [
-        new(NewYear, "Yılbaşı", IsHalfDay: false),
-        new(Labour, "Emek ve Dayanışma Günü", IsHalfDay: false),
+        new(NewYear, OfficialNames.NewYear, IsHalfDay: false),
+        new(Labour, OfficialNames.Labour, IsHalfDay: false),
     ];
 
     [Fact]
@@ -36,23 +36,25 @@ public sealed class HolidayCatalogSyncTests
     [Fact]
     public void UntouchedCatalogRow_GetsTheCorrection()
     {
-        var row = new PublicHoliday { Date = NewYear, Name = "Yilbasi", IsHalfDay = true, Source = HolidaySource.Catalog };
+        var row = new PublicHoliday { Date = NewYear, Names = [new("tr", "Yilbasi")], IsHalfDay = true, Source = HolidaySource.Catalog };
 
         var changes = HolidayCatalogSync.Apply([row, Catalog[1].ToHoliday()], Catalog);
 
         Assert.Same(row, Assert.Single(changes.Updated));
-        Assert.True(row is { Name: "Yılbaşı", IsHalfDay: false });
+        Assert.False(row.IsHalfDay);
+        Assert.Equal("Yılbaşı", row.NameFor("tr"));
+        Assert.Equal("New Year's Day", row.NameFor("en"));
     }
 
     [Fact]
     public void UsersEdit_IsKept()
     {
-        var row = new PublicHoliday { Date = NewYear, Name = "Yeni yıl", Source = HolidaySource.User };
+        var row = new PublicHoliday { Date = NewYear, Names = [new("tr", "Yeni yıl")], Source = HolidaySource.User };
 
         var changes = HolidayCatalogSync.Apply([row, Catalog[1].ToHoliday()], Catalog);
 
         Assert.False(changes.Any);
-        Assert.Equal("Yeni yıl", row.Name);
+        Assert.Equal("Yeni yıl", Assert.Single(row.Names).Name);
     }
 
     [Fact]
@@ -60,7 +62,7 @@ public sealed class HolidayCatalogSyncTests
     {
         var hidden = Catalog[0].ToHoliday();
         hidden.IsHidden = true;
-        hidden.Name = "old name";
+        hidden.SetNames([new("tr", "old name")]);
 
         var changes = HolidayCatalogSync.Apply([hidden, Catalog[1].ToHoliday()], Catalog);
 
@@ -71,8 +73,8 @@ public sealed class HolidayCatalogSyncTests
     [Fact]
     public void CatalogRowWhoseDateLeftTheCatalog_IsRemoved_ButAUsersHolidayIsNot()
     {
-        var dropped = new PublicHoliday { Date = new(2027, 3, 12), Name = "Ramazan Bayramı 4. Gün", Source = HolidaySource.Catalog };
-        var users = new PublicHoliday { Date = new(2027, 2, 1), Name = "Şirket tatili", Source = HolidaySource.User };
+        var dropped = new PublicHoliday { Date = new(2027, 3, 12), Names = [new("tr", "Ramazan Bayramı 4. Gün")], Source = HolidaySource.Catalog };
+        var users = new PublicHoliday { Date = new(2027, 2, 1), Names = [new("tr", "Şirket tatili")], Source = HolidaySource.User };
 
         var changes = HolidayCatalogSync.Apply([dropped, users, .. Catalog.Select(c => c.ToHoliday())], Catalog);
 
@@ -81,17 +83,29 @@ public sealed class HolidayCatalogSyncTests
     }
 
     [Fact]
+    public void Restore_ATurkishNameThatDiffersFromTheCatalog_IsTheUsers()
+    {
+        PublicHoliday[] restored = [new() { Date = NewYear, Names = [new("tr", "Yeni yıl")] }];
+
+        var row = HolidayCatalogSync.ForRestore(restored, Catalog).Single(h => h.Date == NewYear);
+
+        Assert.Equal(HolidaySource.User, row.Source);
+        Assert.Equal("Yeni yıl", Assert.Single(row.Names).Name);
+    }
+
+    [Fact]
     public void Restore_MarksMatchingRowsAsCatalog_ChangedRowsAsUser_AndHidesMissingCatalogDates()
     {
         PublicHoliday[] restored =
         [
-            new() { Date = NewYear, Name = "Yılbaşı" },
-            new() { Date = new(2027, 2, 1), Name = "Şirket tatili" },
+            new() { Date = NewYear, Names = [new("tr", "Yılbaşı")] },
+            new() { Date = new(2027, 2, 1), Names = [new("tr", "Şirket tatili")] },
         ];
 
         var rows = HolidayCatalogSync.ForRestore(restored, Catalog).ToDictionary(h => h.Date);
 
         Assert.True(rows[NewYear] is { Source: HolidaySource.Catalog, IsHidden: false });
+        Assert.Equal("New Year's Day", rows[NewYear].NameFor("en"));
         Assert.True(rows[new(2027, 2, 1)] is { Source: HolidaySource.User, IsHidden: false });
         Assert.True(rows[Labour] is { Source: HolidaySource.Catalog, IsHidden: true });
         Assert.False(HolidayCatalogSync.Apply(rows.Values, Catalog).Any);

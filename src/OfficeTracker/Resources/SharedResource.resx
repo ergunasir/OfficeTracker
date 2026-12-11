@@ -333,8 +333,14 @@
   <data name="Holidays.Date" xml:space="preserve">
     <value>Date</value>
   </data>
-  <data name="Holidays.Name" xml:space="preserve">
-    <value>Name</value>
+  <data name="Holidays.NameIn" xml:space="preserve">
+    <value>Name ({0})</value>
+  </data>
+  <data name="Holidays.NamesHint" xml:space="preserve">
+    <value>Fill in at least one language. Where a language is empty, the English name is shown, or else the name you entered.</value>
+  </data>
+  <data name="Holidays.MissingName" xml:space="preserve">
+    <value>no {0} name</value>
   </data>
   <data name="Holidays.IsHalfDay" xml:space="preserve">
     <value>Half day (eve)</value>
@@ -358,10 +364,13 @@
     <value>The tolerance must be at least 0 and below 1.</value>
   </data>
   <data name="SettingsError.HolidayNameRequired" xml:space="preserve">
-    <value>Enter a name.</value>
+    <value>Enter a name in at least one language.</value>
   </data>
   <data name="SettingsError.HolidayNameTooLong" xml:space="preserve">
-    <value>The name can be at most 100 characters.</value>
+    <value>Each name can be at most 100 characters.</value>
+  </data>
+  <data name="SettingsError.HolidayLanguageInvalid" xml:space="preserve">
+    <value>Holiday names must be in the app's languages, one name per language.</value>
   </data>
   <data name="SettingsError.HolidayDateTaken" xml:space="preserve">
     <value>There is already a holiday on that date.</value>

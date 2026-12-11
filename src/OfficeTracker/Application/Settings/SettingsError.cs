@@ -11,11 +11,14 @@ public enum SettingsError
     /// <summary>The rounding tolerance must be at least 0 and below 1.</summary>
     ToleranceOutOfRange,
 
-    /// <summary>A holiday needs a name.</summary>
+    /// <summary>A holiday needs a name in at least one language.</summary>
     HolidayNameRequired,
 
-    /// <summary>The holiday name is longer than the database allows.</summary>
+    /// <summary>A holiday name is longer than the database allows.</summary>
     HolidayNameTooLong,
+
+    /// <summary>A holiday name is in a language the app does not ship, or two names share a language.</summary>
+    HolidayLanguageInvalid,
 
     /// <summary>Another holiday already uses the date.</summary>
     HolidayDateTaken,

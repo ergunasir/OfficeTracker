@@ -39,20 +39,42 @@ public sealed class SettingsService(ITrackerRepository repository)
         }
     }
 
-    /// <summary>Checks a holiday's name; also used when restoring a backup.</summary>
-    /// <param name="holiday">The holiday to check.</param>
+    /// <summary>
+    /// Trims the names, drops empty ones and writes language codes in lower case, so "  " counts as
+    /// no name and "TR" as "tr".
+    /// </summary>
+    /// <param name="names">The names as entered or read from a backup.</param>
+    /// <returns>The names worth storing.</returns>
+    public static List<HolidayName> CleanNames(IEnumerable<HolidayName?> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+
+        var cleaned = names
+            .Where(n => n is not null && !string.IsNullOrWhiteSpace(n.Name))
+            .Select(n => new HolidayName(n!.Language?.Trim().ToLowerInvariant() ?? string.Empty, n.Name.Trim()));
+        return [.. cleaned];
+    }
+
+    /// <summary>Checks a holiday's names and date; also used when restoring a backup.</summary>
+    /// <param name="holiday">The holiday to check, with names already cleaned by <see cref="CleanNames"/>.</param>
     public static void Validate(PublicHoliday holiday)
     {
         ArgumentNullException.ThrowIfNull(holiday);
 
-        if (string.IsNullOrWhiteSpace(holiday.Name))
+        if (holiday.Names.Count == 0)
         {
             throw new SettingsValidationException(SettingsError.HolidayNameRequired);
         }
 
-        if (holiday.Name.Length > MaxHolidayNameLength)
+        if (holiday.Names.Exists(n => n.Name.Length > MaxHolidayNameLength))
         {
             throw new SettingsValidationException(SettingsError.HolidayNameTooLong);
+        }
+
+        if (holiday.Names.Exists(n => !Languages.IsSupported(n.Language))
+            || holiday.Names.DistinctBy(n => n.Language).Count() != holiday.Names.Count)
+        {
+            throw new SettingsValidationException(SettingsError.HolidayLanguageInvalid);
         }
 
         if (!SupportedYears.Contains(holiday.Date))
@@ -84,7 +106,9 @@ public sealed class SettingsService(ITrackerRepository repository)
     {
         ArgumentNullException.ThrowIfNull(holiday);
 
-        holiday.Name = holiday.Name?.Trim() ?? string.Empty;
+        var names = CleanNames(holiday.Names);
+        holiday.Names.Clear();
+        holiday.Names.AddRange(names);
         Validate(holiday);
 
         // Anything saved here is the user's version, which catalog updates leave alone.

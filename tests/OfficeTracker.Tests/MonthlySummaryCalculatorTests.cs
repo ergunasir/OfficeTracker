@@ -9,8 +9,8 @@ public sealed class MonthlySummaryCalculatorTests
 
     private static readonly PublicHoliday[] OctoberHolidays =
     [
-        new() { Date = new(2026, 10, 28), Name = "Cumhuriyet Bayramı Arifesi", IsHalfDay = true },
-        new() { Date = new(2026, 10, 29), Name = "Cumhuriyet Bayramı" },
+        new() { Date = new(2026, 10, 28), Names = [new("tr", "Cumhuriyet Bayramı Arifesi")], IsHalfDay = true },
+        new() { Date = new(2026, 10, 29), Names = [new("tr", "Cumhuriyet Bayramı")] },
     ];
 
     [Fact]

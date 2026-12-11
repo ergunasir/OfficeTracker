@@ -1,4 +1,5 @@
 using OfficeTracker.Application.Holidays;
+using OfficeTracker.Domain;
 
 namespace OfficeTracker.Tests;
 
@@ -16,33 +17,45 @@ public sealed class HolidayCatalogTests
         Assert.Equal(171, Seed.Count);
         Assert.Equal(Seed.Count, Seed.Select(h => h.Date).Distinct().Count());
         Assert.Equal(Seed.OrderBy(h => h.Date), Seed);
-        Assert.All(Seed, h => Assert.InRange(h.Name.Length, 1, 100));
+        Assert.All(Seed, h => Assert.InRange(h.Name.Turkish.Length, 1, 100));
+    }
+
+    [Fact]
+    public void EveryEntryHasANameInEveryLanguage()
+    {
+        Assert.All(Seed, h =>
+        {
+            var names = h.ToHoliday().Names;
+            Assert.Equal(Languages.Supported.Order(), names.Select(n => n.Language).Order());
+            Assert.All(names, n => Assert.InRange(n.Name.Trim().Length, 1, 100));
+        });
+        Assert.Equal("Ramadan Feast, Day 1", Find(2027, 3, 9)?.Name.English);
     }
 
     [Fact]
     public void Ramadan2027FollowsDiyanet()
     {
-        Assert.True(Find(2027, 3, 8) is { IsHalfDay: true, Name: "Ramazan Bayramı Arifesi" });
-        Assert.True(Find(2027, 3, 9) is { IsHalfDay: false, Name: "Ramazan Bayramı 1. Gün" });
-        Assert.True(Find(2027, 3, 11) is { IsHalfDay: false, Name: "Ramazan Bayramı 3. Gün" });
+        Assert.True(Find(2027, 3, 8) is { IsHalfDay: true, Name.Turkish: "Ramazan Bayramı Arifesi" });
+        Assert.True(Find(2027, 3, 9) is { IsHalfDay: false, Name.Turkish: "Ramazan Bayramı 1. Gün" });
+        Assert.True(Find(2027, 3, 11) is { IsHalfDay: false, Name.Turkish: "Ramazan Bayramı 3. Gün" });
         Assert.Null(Find(2027, 3, 12));
     }
 
     [Fact]
     public void EveryFeastStartsAfterAnEve()
     {
-        var firstDays = Seed.Where(h => h.Name.Contains("Bayramı 1. Gün", StringComparison.Ordinal)).ToList();
+        var firstDays = Seed.Where(h => h.Name.Turkish.Contains("Bayramı 1. Gün", StringComparison.Ordinal)).ToList();
 
         // Each year has one Kurban and at least one Ramazan feast (2033 has two).
         Assert.Equal(21, firstDays.Count);
-        Assert.All(firstDays, h => Assert.Contains("Arifesi", Find(h.Date.AddDays(-1))?.Name ?? string.Empty, StringComparison.Ordinal));
+        Assert.All(firstDays, h => Assert.Contains("Arifesi", Find(h.Date.AddDays(-1))?.Name.Turkish ?? string.Empty, StringComparison.Ordinal));
     }
 
     [Fact]
     public void CoincidingDaysAreMergedIntoOneFullDay()
     {
-        Assert.True(Find(2029, 4, 23) is { IsHalfDay: false, Name: "Ulusal Egemenlik ve Çocuk Bayramı / Kurban Bayramı Arifesi" });
-        Assert.True(Find(2033, 1, 1) is { IsHalfDay: false, Name: "Yılbaşı / Ramazan Bayramı Arifesi" });
+        Assert.True(Find(2029, 4, 23) is { IsHalfDay: false, Name.Turkish: "Ulusal Egemenlik ve Çocuk Bayramı / Kurban Bayramı Arifesi" });
+        Assert.True(Find(2033, 1, 1) is { IsHalfDay: false, Name.English: "New Year's Day / Ramadan Feast Eve", Name.Turkish: "Yılbaşı / Ramazan Bayramı Arifesi" });
     }
 
     [Fact]
