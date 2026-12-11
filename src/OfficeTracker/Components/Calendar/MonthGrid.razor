@@ -37,6 +37,11 @@
                         @* A marked eve shows its status as the tag, so the half day is kept visible here. *@
                         <span class="half-mark">½</span>
                     }
+                    @if (!day.IsInMonth)
+                    {
+                        @* A neighbouring month's day names its month, so 28 under January reads as 28 December. *@
+                        <span class="month-name">@Labels.MonthAbbreviation(day.Date.Month)</span>
+                    }
                 </span>
                 <span class="tag">@Tag(day)</span>
             </button>
