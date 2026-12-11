@@ -54,6 +54,12 @@ internal static class Labels
 
     public static string LongDate(IStringLocalizer l, DateOnly date) => date.ToString(l["Format.LongDate"], Culture);
 
+    /// <summary>Formats a date with its year, for a day that may belong to another year than the page.</summary>
+    /// <param name="l">The localizer.</param>
+    /// <param name="date">The date.</param>
+    /// <returns>The localized date with weekday and year.</returns>
+    public static string FullDate(IStringLocalizer l, DateOnly date) => date.ToString(l["Format.FullDate"], Culture);
+
     public static string Number(decimal value) => value.ToString("0.##", Culture);
 
     public static string Percent(decimal ratio) => ratio.ToString("P1", Culture);

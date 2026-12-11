@@ -11,8 +11,8 @@ public sealed class MonthViewService(ITrackerRepository repository, TimeProvider
 
     public async Task<MonthView> GetAsync(int year, int month, CancellationToken cancellationToken = default)
     {
-        var firstDay = new DateOnly(year, month, 1);
-        var lastDay = firstDay.AddMonths(1).AddDays(-1);
+        // The grid also shows the neighbouring months' days in its first and last rows.
+        var (firstDay, lastDay) = MonthViewBuilder.GridRange(year, month);
 
         var entries = await repository.GetEntriesAsync(firstDay, lastDay, cancellationToken);
         var holidays = await repository.GetHolidaysAsync(firstDay, lastDay, cancellationToken);

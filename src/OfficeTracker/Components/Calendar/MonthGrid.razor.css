@@ -85,6 +85,13 @@
 
 .day.today { box-shadow: 0 0 0 2px var(--text) inset; }
 
+/* A neighbouring month's day filling the first or last row: its own data, shown quietly. */
+.day.outside { opacity: 0.5; }
+.day.outside.untracked { opacity: 0.3; }
+
+/* Today stays fully visible even as a neighbouring month's day. */
+.day.outside.today { opacity: 1; }
+
 /* Suggestion mode: suggested days stand out, days that cannot be suggested fade back. */
 .day.suggested {
   background: repeating-linear-gradient(135deg, var(--office-soft) 0 6px, var(--surface) 6px 12px);
@@ -94,6 +101,9 @@
 
 .grid.suggesting .day:not(.suggested):not(.candidate) { opacity: 0.55; }
 .grid.suggesting .day.candidate { border-style: dashed; }
+
+/* Neighbouring days are never suggested, and stay fainter than this month's days while suggesting. */
+.grid.suggesting .day.outside:not(.suggested):not(.today) { opacity: 0.3; }
 
 .head.week,
 .head.week-no { cursor: help; }

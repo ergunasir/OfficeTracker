@@ -66,9 +66,9 @@ public static class PlanSuggester
     /// Same rule as the summary's available days, so "available" never promises more days than
     /// a suggestion can use.
     /// </remarks>
-    /// <returns>True for an unmarked workday or half-day eve after today.</returns>
+    /// <returns>True for an unmarked workday or half-day eve of this month after today.</returns>
     public static bool IsCandidate(CalendarDay? day) =>
-        day is { CanBeMarked: true, Status: DayStatus.Home, IsPast: false, IsToday: false };
+        day is { CanBeMarked: true, Status: DayStatus.Home, IsPast: false, IsToday: false, IsInMonth: true };
 
     private sealed class WeekPlan(int officeDays, Queue<DateOnly> free)
     {
