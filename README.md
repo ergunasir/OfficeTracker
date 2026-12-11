@@ -62,6 +62,10 @@ Official public holidays for 2026–2035 come from the Diyanet "Resmi Tatiller" 
 and your own changes on the settings page always win: edited holidays are kept as they are and removed
 ones stay removed when the built-in list is updated.
 
+Marks are only placed on weekdays from the tracking start on, and not on full-day holidays. A mark that
+falls before a later tracking start, or on a holiday added afterwards, is kept but not counted; it counts
+again if the start date or the holiday is changed back. Backups keep such marks and reject weekend marks.
+
 ## Languages
 
 The UI ships in English and Turkish. The language comes from the `TR | EN` switch (stored in a

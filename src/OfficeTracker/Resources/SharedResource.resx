@@ -288,6 +288,12 @@
   <data name="Rules.StartHint" xml:space="preserve">
     <value>Days before this date are not counted.</value>
   </data>
+  <data name="Rules.NumberRequired" xml:space="preserve">
+    <value>Enter a number for “{0}”.</value>
+  </data>
+  <data name="Rules.StartRequired" xml:space="preserve">
+    <value>Pick a tracking start date.</value>
+  </data>
   <data name="Holidays.Title" xml:space="preserve">
     <value>Public holidays</value>
   </data>
@@ -376,7 +382,7 @@
     <value>There is already a holiday on that date.</value>
   </data>
   <data name="SettingsError.TooManyDecimals" xml:space="preserve">
-    <value>The ratio and the tolerance can have at most three decimal places.</value>
+    <value>The office ratio can have at most one decimal place (35.5%) and the tolerance at most three (0.125).</value>
   </data>
   <data name="SettingsError.DateOutOfRange" xml:space="preserve">
     <value>The date must be between 2000 and 2100.</value>

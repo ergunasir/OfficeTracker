@@ -288,6 +288,12 @@
   <data name="Rules.StartHint" xml:space="preserve">
     <value>Bu tarihten önceki günler sayılmaz.</value>
   </data>
+  <data name="Rules.NumberRequired" xml:space="preserve">
+    <value>“{0}” için bir sayı gir.</value>
+  </data>
+  <data name="Rules.StartRequired" xml:space="preserve">
+    <value>Bir takip başlangıç tarihi seç.</value>
+  </data>
   <data name="Holidays.Title" xml:space="preserve">
     <value>Resmi tatiller</value>
   </data>
@@ -376,7 +382,7 @@
     <value>O tarihte zaten bir tatil var.</value>
   </data>
   <data name="SettingsError.TooManyDecimals" xml:space="preserve">
-    <value>Oran ve tolerans en fazla üç ondalık basamak içerebilir.</value>
+    <value>Ofis oranı en fazla bir ondalık (%35,5), tolerans en fazla üç ondalık (0,125) içerebilir.</value>
   </data>
   <data name="SettingsError.DateOutOfRange" xml:space="preserve">
     <value>Tarih 2000 ile 2100 arasında olmalı.</value>

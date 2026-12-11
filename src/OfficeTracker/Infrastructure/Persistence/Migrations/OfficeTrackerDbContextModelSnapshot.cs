@@ -47,11 +47,6 @@ namespace OfficeTracker.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("date");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("note");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)

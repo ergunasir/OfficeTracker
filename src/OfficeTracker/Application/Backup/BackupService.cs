@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using OfficeTracker.Application.Calendar;
 using OfficeTracker.Application.Holidays;
 using OfficeTracker.Application.Settings;
 using OfficeTracker.Domain;
@@ -26,8 +27,6 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
 
     /// <summary>Largest file accepted for restore: far above a lifetime of entries.</summary>
     public const long MaxFileBytes = 1024 * 1024;
-
-    private const int MaxNoteLength = 200;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -85,7 +84,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
                 settings.ExcludeSickLeaveFromBase,
                 settings.TrackingStartDate),
             [.. holidays.OrderBy(h => h.Date).Select(ToBackup)],
-            [.. entries.OrderBy(e => e.Date).Select(e => new BackupEntry(e.Date, e.Status, e.Note))]);
+            [.. entries.OrderBy(e => e.Date).Select(e => new BackupEntry(e.Date, e.Status))]);
     }
 
     /// <summary>
@@ -116,7 +115,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
         // Home is the default and is never stored, so such rows are dropped.
         var entries = document.Entries
             .Where(e => e.Status != DayStatus.Home)
-            .Select(e => new DayEntry { Date = e.Date, Status = e.Status, Note = e.Note })
+            .Select(e => new DayEntry { Date = e.Date, Status = e.Status })
             .ToList();
 
         await repository.ReplaceAllAsync(settings, holidays, entries, cancellationToken);
@@ -160,7 +159,10 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             throw new BackupException(BackupError.InvalidValue, ex);
         }
 
-        if (document.Entries.Any(e => !Enum.IsDefined(e.Status) || e.Note?.Length > MaxNoteLength || !SupportedYears.Contains(e.Date)))
+        // The app never marks weekends. Marks before the tracking start or on a holiday are kept: the
+        // app's own data has them after the start moves later or a holiday is added, and they count
+        // again if that is undone.
+        if (document.Entries.Any(e => !Enum.IsDefined(e.Status) || !SupportedYears.Contains(e.Date) || MonthViewBuilder.WeekdaySlot(e.Date) is null))
         {
             throw new BackupException(BackupError.InvalidValue);
         }

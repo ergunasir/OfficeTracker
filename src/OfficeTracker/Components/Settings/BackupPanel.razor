@@ -34,6 +34,10 @@
     private bool _noticeIsError;
     private int _inputKey;
 
+    /// <summary>Gets or sets what runs after a backup was restored, so the page can reload its other panels.</summary>
+    [Parameter]
+    public EventCallback OnRestored { get; set; }
+
     private async Task LoadAsync(InputFileChangeEventArgs e)
     {
         _pending = null;
@@ -70,6 +74,7 @@
             await Backups.RestoreAsync(_pending);
             Reset();
             (_notice, _noticeIsError) = (L["Backup.Restored"], false);
+            await OnRestored.InvokeAsync();
         }
         catch (BackupException ex)
         {
