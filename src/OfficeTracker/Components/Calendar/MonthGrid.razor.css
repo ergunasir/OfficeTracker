@@ -55,6 +55,13 @@
   opacity: 0.85;
 }
 
+.month-name {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
 .tag {
   min-height: 1.1em;
   font-size: 0.75rem;
@@ -180,4 +187,5 @@ div.week-no:not(.head) {
   .day { min-height: 56px; padding: 6px; border-radius: 10px; }
   .blank { min-height: 56px; }
   .tag { font-size: 0.65rem; }
+  .month-name { font-size: 0.62rem; }
 }
