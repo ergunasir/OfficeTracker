@@ -48,6 +48,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.half-mark {
+  margin-left: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
 .tag {
   min-height: 1.1em;
   font-size: 0.75rem;

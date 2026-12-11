@@ -34,7 +34,7 @@ public sealed class YearlySummaryCalculatorTests
 
         Assert.Equal(3, year.AttendedDays);
         Assert.Equal(2, year.PlannedDays);
-        Assert.Equal(0.25m, year.AttendedRatio);
+        Assert.Equal(0.25m, year.AttendedShare);
         Assert.Equal(MonthProgress.Missed, year.Months[10].Progress);
         Assert.Equal(MonthProgress.Open, year.Months[11].Progress);
         Assert.Equal(0, year.AchievedMonths);
@@ -63,7 +63,7 @@ public sealed class YearlySummaryCalculatorTests
 
         Assert.False(year.IsTracked);
         Assert.Equal(0, year.Target);
-        Assert.Equal(0m, year.AttendedRatio);
+        Assert.Equal(0m, year.AttendedShare);
     }
 
     private static DayEntry Office(DateOnly date) => new() { Date = date, Status = DayStatus.Office };

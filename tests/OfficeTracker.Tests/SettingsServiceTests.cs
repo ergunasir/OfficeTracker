@@ -164,4 +164,29 @@ public sealed class SettingsServiceTests
 
         Assert.Equal(expected, ex.Error);
     }
+
+    [Theory]
+    [InlineData(false, DayStatus.Office)]
+    [InlineData(true, null)]
+    public async Task SaveHoliday_OverAMarkedTrackedDay_ReportsTheMarkOnlyForFullDays(bool halfDay, DayStatus? expected)
+    {
+        _repository.Entries[new(2027, 2, 1)] = new() { Date = new(2027, 2, 1), Status = DayStatus.Office };
+
+        var hidden = await _service.SaveHolidayAsync(new() { Date = new(2027, 2, 1), Names = [new("en", "Company day")], IsHalfDay = halfDay }, null, Ct);
+
+        Assert.Equal(expected, hidden);
+        Assert.True(_repository.Entries.ContainsKey(new(2027, 2, 1)));
+    }
+
+    [Fact]
+    public async Task SaveHoliday_OnAnUnmarkedOrUntrackedDay_ReportsNothing()
+    {
+        _repository.Entries[new(2026, 11, 2)] = new() { Date = new(2026, 11, 2), Status = DayStatus.Office };
+
+        var beforeStart = await _service.SaveHolidayAsync(new() { Date = new(2026, 11, 2), Names = [new("en", "Old day")] }, null, Ct);
+        var unmarked = await _service.SaveHolidayAsync(new() { Date = new(2027, 2, 2), Names = [new("en", "Empty day")] }, null, Ct);
+
+        Assert.Null(beforeStart);
+        Assert.Null(unmarked);
+    }
 }

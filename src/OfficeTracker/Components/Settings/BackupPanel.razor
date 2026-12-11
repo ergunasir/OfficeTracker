@@ -1,4 +1,5 @@
 @using OfficeTracker.Application.Backup
+@using OfficeTracker.Domain
 @inject BackupService Backups
 
 <section class="card backup" aria-labelledby="backup-title">
@@ -14,7 +15,12 @@
     @if (_pending is not null)
     {
         <div class="restore">
-            <p>@L["Backup.Summary", _pending.ExportedAt.ToString("g", System.Globalization.CultureInfo.CurrentCulture), _pending.Entries.Count, _pending.Holidays.Count]</p>
+            <p>
+                @L["Backup.Summary",
+                   _pending.ExportedAt.ToString("g", System.Globalization.CultureInfo.CurrentCulture),
+                   Labels.Plural(L, "Backup.MarkedDays", _pending.Entries.Count(e => e.Status != DayStatus.Home)),
+                   Labels.Plural(L, "Backup.Holidays", _pending.Holidays.Count)]
+            </p>
             <p class="notice warn">@L["Backup.Warning"]</p>
             <div class="form-actions">
                 <a class="text-btn primary" href="/backup" download data-enhance-nav="false">@L["Backup.DownloadCurrentFirst"]</a>

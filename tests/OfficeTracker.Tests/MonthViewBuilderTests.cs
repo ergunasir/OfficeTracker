@@ -91,4 +91,54 @@ public sealed class MonthViewBuilderTests
         Assert.Equal("Cumhuriyet Bayramı", Assert.Single(days[new(2026, 10, 29)].HolidayNames!).Name);
         Assert.Null(days[new(2026, 10, 30)].HolidayNames);
     }
+
+    [Fact]
+    public void Marks_OnFullHolidaysOrBeforeTrackingStart_AreKeptButShownAsHome()
+    {
+        DayEntry[] entries =
+        [
+            new() { Date = new(2026, 11, 2), Status = DayStatus.Office },
+            new() { Date = new(2026, 12, 2), Status = DayStatus.Office },
+            new() { Date = new(2026, 12, 3), Status = DayStatus.Office },
+        ];
+        PublicHoliday[] holidays = [new() { Date = new(2026, 12, 2), Names = [new("en", "Company day")] }];
+
+        var november = Days(MonthViewBuilder.Build(2026, 11, entries, holidays, TestSettings.Create(), December9));
+        var december = MonthViewBuilder.Build(2026, 12, entries, holidays, TestSettings.Create(), December9);
+        var days = Days(december);
+
+        Assert.Equal(DayStatus.Home, november[new(2026, 11, 2)].Status);
+        Assert.Equal(DayStatus.Home, days[new(2026, 12, 2)].Status);
+        Assert.Equal(DayStatus.Office, days[new(2026, 12, 3)].Status);
+        Assert.Equal(1, december.Weeks[0].OfficeDays);
+    }
+
+    [Fact]
+    public void FullHoliday_BeforeTrackingStart_IsStillAHoliday()
+    {
+        PublicHoliday[] holidays =
+        [
+            new() { Date = new(2026, 11, 3), Names = [new("en", "Company day")] },
+            new() { Date = new(2026, 11, 4), Names = [new("en", "Company eve")], IsHalfDay = true },
+        ];
+
+        var days = Days(MonthViewBuilder.Build(2026, 11, [], holidays, TestSettings.Create(), December9));
+
+        Assert.Equal(DayKind.Holiday, days[new(2026, 11, 3)].Kind);
+        Assert.Equal(DayKind.Untracked, days[new(2026, 11, 4)].Kind);
+    }
+
+    [Fact]
+    public void MarkedEve_KeepsItsStatus()
+    {
+        DayEntry[] entries = [new() { Date = new(2026, 12, 31), Status = DayStatus.Office }];
+        PublicHoliday[] holidays = [new() { Date = new(2026, 12, 31), Names = [new("en", "New Year's Eve")], IsHalfDay = true }];
+
+        var day = Days(MonthViewBuilder.Build(2026, 12, entries, holidays, TestSettings.Create(), December9))[new(2026, 12, 31)];
+
+        Assert.Equal((DayKind.HalfDayHoliday, DayStatus.Office), (day.Kind, day.Status));
+    }
+
+    private static Dictionary<DateOnly, CalendarDay> Days(MonthView view) =>
+        view.Weeks.SelectMany(w => w.Days).OfType<CalendarDay>().ToDictionary(d => d.Date);
 }

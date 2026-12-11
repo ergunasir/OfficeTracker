@@ -48,10 +48,16 @@ public static class MonthViewBuilder
             }
 
             holidaysByDate.TryGetValue(date, out var holiday);
-            var status = entriesByDate.TryGetValue(date, out var entry) ? entry.Status : DayStatus.Home;
+            var kind = KindOf(date, holiday, settings);
+
+            // A mark before the tracking start or on a full holiday is kept but not counted, so it is not
+            // shown either; it shows again if the start date or the holiday changes back.
+            var status = kind is DayKind.Workday or DayKind.HalfDayHoliday && entriesByDate.TryGetValue(date, out var entry)
+                ? entry.Status
+                : DayStatus.Home;
             row[slot.Value] = new CalendarDay(
                 date,
-                KindOf(date, holiday, settings),
+                kind,
                 status,
                 holiday?.Names,
                 date == today,
@@ -73,12 +79,13 @@ public static class MonthViewBuilder
         var day => (int)day - 1,
     };
 
+    // A full holiday stays a holiday before the tracking start too; only its counting stops.
     private static DayKind KindOf(DateOnly date, PublicHoliday? holiday, TrackerSettings settings) =>
-        (date < settings.TrackingStartDate, holiday) switch
+        (holiday, date < settings.TrackingStartDate) switch
         {
-            (true, _) => DayKind.Untracked,
-            (_, { IsHalfDay: true }) => DayKind.HalfDayHoliday,
-            (_, not null) => DayKind.Holiday,
+            ({ IsHalfDay: false }, _) => DayKind.Holiday,
+            (_, true) => DayKind.Untracked,
+            ({ IsHalfDay: true }, _) => DayKind.HalfDayHoliday,
             _ => DayKind.Workday,
         };
 

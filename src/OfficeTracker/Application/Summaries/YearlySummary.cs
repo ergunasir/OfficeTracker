@@ -22,9 +22,12 @@ public sealed record YearlySummary(int Year, IReadOnlyList<YearMonth> Months)
     /// <summary>Gets the number of tracked months whose target is already met.</summary>
     public int AchievedMonths => Months.Count(m => m.Progress == MonthProgress.Achieved);
 
-    /// <summary>Gets the share of the year target already attended.</summary>
-    public decimal AttendedRatio => Target > 0 ? (decimal)AttendedDays / Target : 0m;
+    /// <summary>Gets the share of the year target already attended (not a ratio of working days).</summary>
+    public decimal AttendedShare => Target > 0 ? (decimal)AttendedDays / Target : 0m;
 
-    /// <summary>Gets the share of the year target covered by attended and planned days.</summary>
-    public decimal ProjectedRatio => Target > 0 ? (decimal)(AttendedDays + PlannedDays) / Target : 0m;
+    /// <summary>
+    /// Gets the share of the year target covered by attended and planned days. Unlike the monthly
+    /// projected ratio, it is measured against the target, not against the working days.
+    /// </summary>
+    public decimal ShareWithPlans => Target > 0 ? (decimal)(AttendedDays + PlannedDays) / Target : 0m;
 }
