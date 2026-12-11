@@ -69,6 +69,19 @@ public sealed class MonthViewBuilderTests
         Assert.Equal((2, 1), (view.Weeks[1].Index, view.Weeks[1].IsoWeek));
     }
 
+    [Theory]
+    [InlineData(2026, 12, "2026-12-09", 2)] // A Wednesday.
+    [InlineData(2026, 12, "2026-12-13", 2)] // A Sunday keeps the week just ending.
+    [InlineData(2026, 12, "2026-12-14", 3)] // A Monday starts the next one.
+    [InlineData(2027, 1, "2026-12-29", 1)] // Today's week shows in the next month's first row too.
+    [InlineData(2026, 11, "2026-12-29", null)] // A month without today's week has no current row.
+    public void CurrentWeek_IsTheRowTodayFallsIn(int year, int month, string today, int? expectedIndex)
+    {
+        var view = MonthViewBuilder.Build(year, month, [], [], TestSettings.Create(), DateOnly.Parse(today, CultureInfo.InvariantCulture));
+
+        Assert.Equal(expectedIndex, view.Weeks.SingleOrDefault(w => w.IsCurrent)?.Index);
+    }
+
     [Fact]
     public void Days_CarryStatusTodayAndPastFlags()
     {

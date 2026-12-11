@@ -1,8 +1,22 @@
 .grid {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 40px repeat(5, minmax(0, 1fr)) 56px;
   gap: 6px;
 }
+
+/* The week today falls in: a soft band behind its row, under the cells so their colours stay as they are. */
+.current-week {
+  position: absolute;
+  inset: -4px -6px;
+  z-index: -1;
+  grid-column: 1 / -1;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--office) 14%, transparent);
+}
+
+div.week-no.current:not(.head) { color: var(--office-ink); }
 
 .head {
   padding: 4px 0 6px;
@@ -188,4 +202,5 @@ div.week-no:not(.head) {
   .blank { min-height: 56px; }
   .tag { font-size: 0.65rem; }
   .month-name { font-size: 0.62rem; }
+  .current-week { inset: -3px -4px; border-radius: 12px; }
 }
