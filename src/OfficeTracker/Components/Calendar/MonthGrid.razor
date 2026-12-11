@@ -1,13 +1,13 @@
 @using OfficeTracker.Application.Calendar
 @using OfficeTracker.Application.Planning
 
-<div class="grid @(Suggested is null ? null : "suggesting")" role="grid" aria-label="@L["Calendar.Grid"]">
-    <div class="head week-no" role="columnheader" title="@L["Calendar.WeekNumberHint"]">@L["Calendar.WeekNumber"]</div>
+<div class="grid @(Suggested is null ? null : "suggesting")" role="group" aria-label="@L["Calendar.Grid"]">
+    <div class="head week-no" title="@L["Calendar.WeekNumberHint"]">@L["Calendar.WeekNumber"]</div>
     @foreach (var header in Labels.WeekdayHeaders)
     {
-        <div class="head" role="columnheader">@header</div>
+        <div class="head">@header</div>
     }
-    <div class="head week" role="columnheader" title="@L["Calendar.WeekOfficeHint"]">@L["Calendar.WeekOffice"]</div>
+    <div class="head week" title="@L["Calendar.WeekOfficeHint"]">@L["Calendar.WeekOffice"]</div>
 
     @foreach (var week in Weeks)
     {
@@ -25,9 +25,10 @@
 
             <button type="button"
                     class="@CellCss(day)"
+                    aria-current="@(day.IsToday ? "date" : null)"
                     disabled="@(!day.CanBeMarked)"
                     title="@Tooltip(day)"
-                    aria-label="@OutsideLabel(day)"
+                    aria-label="@DayLabel(day)"
                     @onclick="() => OnDaySelected.InvokeAsync(day)">
                 <span class="num">
                     @day.Date.Day
@@ -148,16 +149,11 @@
     };
 
     /// <summary>
-    /// A neighbouring month's day shows only its number, so its label names the full date with its year, any
-    /// holiday, the half day of a marked eve and the status. Null for this month's days.
+    /// A day shows only its number, so its label names the full date with its year (a neighbouring month's day
+    /// can be in another year), any holiday, the half day of a marked eve and the status.
     /// </summary>
-    private string? OutsideLabel(CalendarDay day)
+    private string DayLabel(CalendarDay day)
     {
-        if (day.IsInMonth)
-        {
-            return null;
-        }
-
         List<string> parts = [Labels.FullDate(L, day.Date)];
         if (day.HolidayNames is { } names)
         {
@@ -169,7 +165,8 @@
             parts.Add(L["Calendar.HalfDay"]);
         }
 
-        parts.Add(IsDefaultHome(day) ? L["Calendar.DefaultHome"] : Tag(day));
+        // Same order as the visible tag: a suggestion wins over the default home Friday.
+        parts.Add(IsDefaultHome(day) && !IsSuggested(day) ? L["Calendar.DefaultHome"] : Tag(day));
         return string.Join(" · ", parts.Where(p => p.Length > 0));
     }
 

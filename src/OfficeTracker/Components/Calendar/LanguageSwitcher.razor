@@ -16,9 +16,13 @@
 </nav>
 
 @code {
+    /// <summary>Gets or sets the address to come back to; the current one when null.</summary>
+    [Parameter]
+    public string? ReturnPath { get; set; }
+
     private string Href(string culture)
     {
-        var returnUrl = "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+        var returnUrl = ReturnPath ?? "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
         return $"/culture/{culture}?returnUrl={Uri.EscapeDataString(returnUrl)}";
     }
 }

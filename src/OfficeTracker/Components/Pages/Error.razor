@@ -1,10 +1,11 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>@L["ErrorPage.Title"]</PageTitle>
+<PageTitle>@L["App.Title"] · @L["ErrorPage.Title"]</PageTitle>
 
 <main class="shell">
-    <h1>@L["ErrorPage.Title"]</h1>
+    <BrandBar />
+    <h1 class="page-title">@L["ErrorPage.Title"]</h1>
     <p>@L["ErrorPage.Text"]</p>
 
     @if (ShowRequestId)

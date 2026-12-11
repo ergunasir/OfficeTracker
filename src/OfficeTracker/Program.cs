@@ -37,7 +37,8 @@ app.MapBackupDownload();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.MapGet("/health", async (IDbContextFactory<OfficeTrackerDbContext> factory, CancellationToken ct) =>
+// HEAD too, for uptime checkers that only ask whether the address answers.
+app.MapMethods("/health", [HttpMethods.Get, HttpMethods.Head], async (IDbContextFactory<OfficeTrackerDbContext> factory, CancellationToken ct) =>
 {
     await using var db = await factory.CreateDbContextAsync(ct);
     var databaseUp = await db.Database.CanConnectAsync(ct);

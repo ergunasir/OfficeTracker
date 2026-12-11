@@ -34,7 +34,10 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
 
         // The file is downloaded, never embedded in HTML, so Turkish letters can stay readable.
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new JsonStringEnumConverter() },
+
+        // Read back only what the app writes: numbers as numbers, statuses by name.
+        NumberHandling = JsonNumberHandling.Strict,
+        Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
     };
 
     public static byte[] Serialize(BackupDocument document) => JsonSerializer.SerializeToUtf8Bytes(document, JsonOptions);
@@ -48,23 +51,35 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
     /// <exception cref="BackupException">The file is not a valid backup.</exception>
     public static async Task<BackupDocument> ParseAsync(Stream stream, CancellationToken cancellationToken = default)
     {
-        BackupDocument? document;
+        // Syntax first, so a broken file and a well-formed file with a wrong value get different messages.
+        JsonDocument json;
         try
         {
-            document = await JsonSerializer.DeserializeAsync<BackupDocument>(stream, JsonOptions, cancellationToken);
+            json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
         }
         catch (JsonException ex)
         {
             throw new BackupException(BackupError.InvalidJson, ex);
         }
 
-        if (document is null)
+        using (json)
         {
-            throw new BackupException(BackupError.InvalidJson);
-        }
+            CheckHeader(json.RootElement);
 
-        Check(document);
-        return document;
+            BackupDocument? document;
+            try
+            {
+                document = json.Deserialize<BackupDocument>(JsonOptions);
+            }
+            catch (JsonException ex)
+            {
+                // A value of the wrong type, an unknown status or a date such as 2027-02-30.
+                throw new BackupException(BackupError.InvalidValue, ex);
+            }
+
+            Check(document!);
+            return document!;
+        }
     }
 
     public async Task<BackupDocument> ExportAsync(CancellationToken cancellationToken = default)
@@ -121,6 +136,26 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
         await repository.ReplaceAllAsync(settings, holidays, entries, cancellationToken);
     }
 
+    // Format and version decide how the rest is read, so they are checked before any other value.
+    private static void CheckHeader(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("format", out var format)
+            || format.ValueKind != JsonValueKind.String
+            || format.GetString() != FormatName)
+        {
+            throw new BackupException(BackupError.UnknownFormat);
+        }
+
+        if (!root.TryGetProperty("version", out var version)
+            || version.ValueKind != JsonValueKind.Number
+            || !version.TryGetInt32(out var number)
+            || number is < OldestVersion or > CurrentVersion)
+        {
+            throw new BackupException(BackupError.UnsupportedVersion);
+        }
+    }
+
     private static void Check(BackupDocument document)
     {
         if (document.Format != FormatName)
@@ -136,6 +171,12 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
         // Records from JSON can carry nulls despite the non-nullable annotations.
         if (document.Settings is null || document.Holidays is null || document.Entries is null
             || document.Holidays.Any(h => h is null) || document.Entries.Any(e => e is null))
+        {
+            throw new BackupException(BackupError.InvalidValue);
+        }
+
+        // Version 2 stores a name per language; the single Turkish name is read only from version 1 files.
+        if (document.Version >= 2 && document.Holidays.Any(h => h.Names is null))
         {
             throw new BackupException(BackupError.InvalidValue);
         }

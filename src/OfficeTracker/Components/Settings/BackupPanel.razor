@@ -10,7 +10,14 @@
     <a class="text-btn primary" href="/backup" download data-enhance-nav="false">@L["Backup.Download"]</a>
 
     <h3>@L["Backup.Restore"]</h3>
-    <InputFile @key="_inputKey" OnChange="LoadAsync" accept=".json,application/json" />
+    @* The browser's own file input speaks the browser's language, so it is hidden behind a button in the app's. *@
+    <div class="file-pick">
+        <label class="text-btn file-btn">
+            @L["Backup.ChooseFile"]
+            <InputFile @key="_inputKey" class="visually-hidden" aria-describedby="backup-file-name" OnChange="LoadAsync" accept=".json,application/json" />
+        </label>
+        <span id="backup-file-name" class="muted file-name">@(_fileName ?? L["Backup.NoFile"])</span>
+    </div>
 
     @if (_pending is not null)
     {
@@ -39,6 +46,7 @@
     private string? _notice;
     private bool _noticeIsError;
     private int _inputKey;
+    private string? _fileName;
 
     /// <summary>Gets or sets what runs after a backup was restored, so the page can reload its other panels.</summary>
     [Parameter]
@@ -48,6 +56,7 @@
     {
         _pending = null;
         _notice = null;
+        _fileName = e.File.Name;
         try
         {
             if (e.File.Size > BackupService.MaxFileBytes)
@@ -95,6 +104,7 @@
     private void Reset()
     {
         _pending = null;
+        _fileName = null;
         _inputKey++;
     }
 }

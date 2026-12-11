@@ -89,6 +89,25 @@ public sealed class BackupServiceTests
 
     [Theory]
     [InlineData("not json", BackupError.InvalidJson)]
+    [InlineData("""{"format":"officetracker-backup","version":2,""", BackupError.InvalidJson)]
+    [InlineData("[]", BackupError.UnknownFormat)]
+    [InlineData("""{"version":2}""", BackupError.UnknownFormat)]
+    [InlineData("""{"format":"officetracker-backup","version":"2"}""", BackupError.UnsupportedVersion)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":2,"settings":{"officeRatio":"0.35","roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":2,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[{"date":"2026-12-01","status":2}]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":2,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[{"date":"2026-12-01","status":"Vacation"}]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":2,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[],"entries":[{"date":"2027-02-30","status":"Office"}]}""",
+        BackupError.InvalidValue)]
+    [InlineData(
+        """{"format":"officetracker-backup","version":2,"settings":{"officeRatio":0.35,"roundingTolerance":0.1,"trackingStartDate":"2026-11-16"},"holidays":[{"date":"2027-01-01","name":"Yılbaşı"}],"entries":[]}""",
+        BackupError.InvalidValue)]
     [InlineData("""{"format":"something-else","version":1}""", BackupError.UnknownFormat)]
     [InlineData("""{"format":"officetracker-backup","version":3}""", BackupError.UnsupportedVersion)]
     [InlineData("""{"format":"officetracker-backup","version":0}""", BackupError.UnsupportedVersion)]

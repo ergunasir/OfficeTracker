@@ -67,7 +67,7 @@
     <value>Office</value>
   </data>
   <data name="Calendar.WeekOfficeHint" xml:space="preserve">
-    <value>Office days marked in this week</value>
+    <value>Office days marked in this week, within this month</value>
   </data>
   <data name="Calendar.WeekDays.One" xml:space="preserve">
     <value>day</value>
@@ -76,10 +76,10 @@
     <value>days</value>
   </data>
   <data name="Calendar.WeekTotal.One" xml:space="preserve">
-    <value>1 office day this week</value>
+    <value>1 office day this week, within this month</value>
   </data>
   <data name="Calendar.WeekTotal.Other" xml:space="preserve">
-    <value>{0} office days this week</value>
+    <value>{0} office days this week, within this month</value>
   </data>
   <data name="Calendar.Holiday" xml:space="preserve">
     <value>Holiday</value>
@@ -407,6 +407,12 @@
   </data>
   <data name="Backup.Restore" xml:space="preserve">
     <value>Restore from a backup</value>
+  </data>
+  <data name="Backup.ChooseFile" xml:space="preserve">
+    <value>Choose backup file</value>
+  </data>
+  <data name="Backup.NoFile" xml:space="preserve">
+    <value>No file chosen</value>
   </data>
   <data name="Backup.Summary" xml:space="preserve">
     <value>Backup from {0}: {1}, {2}.</value>
