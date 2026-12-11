@@ -90,7 +90,7 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
         }
         else
         {
-            existing.Name = holiday.Name;
+            existing.SetNames(holiday.Names);
             existing.IsHalfDay = holiday.IsHalfDay;
             existing.IsProvisional = holiday.IsProvisional;
             existing.Source = holiday.Source;

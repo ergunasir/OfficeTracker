@@ -36,7 +36,7 @@ public static class HolidayCatalogSync
             var official = entry.ToHoliday();
             if (row is { Source: HolidaySource.Catalog, IsHidden: false } && !row.HasSameDetails(official))
             {
-                row.Name = official.Name;
+                row.SetNames(official.Names);
                 row.IsHalfDay = official.IsHalfDay;
                 row.IsProvisional = official.IsProvisional;
                 updated.Add(row);
@@ -70,7 +70,14 @@ public static class HolidayCatalogSync
 
         foreach (var holiday in restored)
         {
-            var matchesCatalog = catalogByDate.TryGetValue(holiday.Date, out var entry) && holiday.HasSameDetails(entry.ToHoliday());
+            var official = catalogByDate.TryGetValue(holiday.Date, out var entry) ? entry.ToHoliday() : null;
+            var matchesCatalog = official is not null && MatchesCatalog(holiday, official);
+            if (matchesCatalog)
+            {
+                // Older backups lack some languages; the catalog row fills them in.
+                holiday.SetNames(official!.Names);
+            }
+
             holiday.Source = matchesCatalog ? HolidaySource.Catalog : HolidaySource.User;
             holiday.IsHidden = false;
             rows.Add(holiday);
@@ -86,4 +93,12 @@ public static class HolidayCatalogSync
 
         return rows;
     }
+
+    // A restored row is the catalog's when its flags match and every name it has is the official one in
+    // that language. A backup from before English names existed has only the Turkish name.
+    private static bool MatchesCatalog(PublicHoliday holiday, PublicHoliday official) =>
+        holiday.IsHalfDay == official.IsHalfDay
+        && holiday.IsProvisional == official.IsProvisional
+        && holiday.Names.Count > 0
+        && holiday.Names.TrueForAll(n => official.Names.Exists(o => o.Language == n.Language && o.Name == n.Name));
 }

@@ -55,7 +55,7 @@ public sealed class SettingsServiceTests
     public async Task SaveHoliday_RejectsADateOutsideTheSupportedYears()
     {
         var ex = await Assert.ThrowsAsync<SettingsValidationException>(
-            () => _service.SaveHolidayAsync(new() { Date = new(3000, 1, 1), Name = "Uzak" }, null, Ct));
+            () => _service.SaveHolidayAsync(new() { Date = new(3000, 1, 1), Names = [new("tr", "Uzak")] }, null, Ct));
 
         Assert.Equal(SettingsError.DateOutOfRange, ex.Error);
     }
@@ -72,13 +72,13 @@ public sealed class SettingsServiceTests
     [Fact]
     public async Task SaveHoliday_MovingADate_ReplacesTheOldOne()
     {
-        _repository.Holidays.Add(new() { Date = new(2027, 3, 9), Name = "Arife", IsHalfDay = true, IsProvisional = true });
+        _repository.Holidays.Add(new() { Date = new(2027, 3, 9), Names = [new("tr", "Arife")], IsHalfDay = true, IsProvisional = true });
 
-        await _service.SaveHolidayAsync(new() { Date = new(2027, 3, 8), Name = "  Arife  ", IsHalfDay = true }, new DateOnly(2027, 3, 9), Ct);
+        await _service.SaveHolidayAsync(new() { Date = new(2027, 3, 8), Names = [new("tr", "  Arife  ")], IsHalfDay = true }, new DateOnly(2027, 3, 9), Ct);
 
         var holiday = Assert.Single(_repository.VisibleHolidays);
         Assert.Equal(new DateOnly(2027, 3, 8), holiday.Date);
-        Assert.Equal("Arife", holiday.Name);
+        Assert.Equal("Arife", Assert.Single(holiday.Names).Name);
         Assert.False(holiday.IsProvisional);
         Assert.Equal(HolidaySource.User, holiday.Source);
     }
@@ -98,7 +98,7 @@ public sealed class SettingsServiceTests
     [Fact]
     public async Task DeleteHoliday_OnAUserDate_DeletesIt()
     {
-        _repository.Holidays.Add(new() { Date = new(2027, 2, 1), Name = "Şirket tatili", Source = HolidaySource.User });
+        _repository.Holidays.Add(new() { Date = new(2027, 2, 1), Names = [new("tr", "Şirket tatili")], Source = HolidaySource.User });
 
         await _service.DeleteHolidayAsync(new DateOnly(2027, 2, 1), Ct);
 
@@ -108,22 +108,45 @@ public sealed class SettingsServiceTests
     [Fact]
     public async Task SaveHoliday_OnAHiddenDate_ShowsItAgainAsTheUsersVersion()
     {
-        _repository.Holidays.Add(new() { Date = new(2027, 1, 1), Name = "Yılbaşı", Source = HolidaySource.Catalog, IsHidden = true });
+        _repository.Holidays.Add(new() { Date = new(2027, 1, 1), Names = [new("tr", "Yılbaşı")], Source = HolidaySource.Catalog, IsHidden = true });
 
-        await _service.SaveHolidayAsync(new() { Date = new(2027, 1, 1), Name = "Yeni yıl" }, null, Ct);
+        await _service.SaveHolidayAsync(new() { Date = new(2027, 1, 1), Names = [new("tr", "Yeni yıl")] }, null, Ct);
 
-        Assert.True(Assert.Single(_repository.Holidays) is { IsHidden: false, Source: HolidaySource.User, Name: "Yeni yıl" });
+        var saved = Assert.Single(_repository.Holidays);
+        Assert.True(saved is { IsHidden: false, Source: HolidaySource.User });
+        Assert.Equal("Yeni yıl", Assert.Single(saved.Names).Name);
     }
 
     [Fact]
     public async Task SaveHoliday_OnAnotherHolidaysDate_IsRejected()
     {
-        _repository.Holidays.Add(new() { Date = new(2027, 1, 1), Name = "Yılbaşı" });
+        _repository.Holidays.Add(new() { Date = new(2027, 1, 1), Names = [new("tr", "Yılbaşı")] });
 
         var ex = await Assert.ThrowsAsync<SettingsValidationException>(
-            () => _service.SaveHolidayAsync(new() { Date = new(2027, 1, 1), Name = "Başka" }, null, Ct));
+            () => _service.SaveHolidayAsync(new() { Date = new(2027, 1, 1), Names = [new("tr", "Başka")] }, null, Ct));
 
         Assert.Equal(SettingsError.HolidayDateTaken, ex.Error);
+    }
+
+    [Fact]
+    public async Task SaveHoliday_KeepsOneNamePerLanguage_AndDropsEmptyOnes()
+    {
+        await _service.SaveHolidayAsync(new() { Date = new(2027, 2, 1), Names = [new("EN", " Company day "), new("tr", " ")] }, null, Ct);
+
+        var saved = Assert.Single(_repository.Holidays);
+        Assert.True(Assert.Single(saved.Names) is { Language: "en", Name: "Company day" });
+        Assert.Equal("Company day", saved.NameFor("tr"));
+    }
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("")]
+    public async Task SaveHoliday_RejectsAnUnsupportedLanguage(string language)
+    {
+        var ex = await Assert.ThrowsAsync<SettingsValidationException>(
+            () => _service.SaveHolidayAsync(new() { Date = new(2027, 2, 1), Names = [new(language, "Feiertag")] }, null, Ct));
+
+        Assert.Equal(SettingsError.HolidayLanguageInvalid, ex.Error);
     }
 
     [Theory]
@@ -131,7 +154,11 @@ public sealed class SettingsServiceTests
     [InlineData(null, SettingsError.HolidayNameTooLong)]
     public async Task SaveHoliday_RejectsBadNames(string? name, SettingsError expected)
     {
-        var holiday = new PublicHoliday { Date = new(2027, 2, 1), Name = name ?? new string('x', SettingsService.MaxHolidayNameLength + 1) };
+        var holiday = new PublicHoliday
+        {
+            Date = new(2027, 2, 1),
+            Names = [new("en", "  "), new("tr", name ?? new string('x', SettingsService.MaxHolidayNameLength + 1))],
+        };
 
         var ex = await Assert.ThrowsAsync<SettingsValidationException>(() => _service.SaveHolidayAsync(holiday, null, Ct));
 

@@ -11,8 +11,8 @@ public sealed class DayEntryServiceTests
 
     public DayEntryServiceTests()
     {
-        _repository.Holidays.Add(new() { Date = new(2026, 12, 25), Name = "Test Bayramı" });
-        _repository.Holidays.Add(new() { Date = new(2026, 12, 24), Name = "Test Arifesi", IsHalfDay = true });
+        _repository.Holidays.Add(new() { Date = new(2026, 12, 25), Names = [new("tr", "Test Bayramı")] });
+        _repository.Holidays.Add(new() { Date = new(2026, 12, 24), Names = [new("tr", "Test Arifesi")], IsHalfDay = true });
         _service = new DayEntryService(_repository);
     }
 

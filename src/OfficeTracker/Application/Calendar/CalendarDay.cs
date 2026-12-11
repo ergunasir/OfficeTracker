@@ -8,14 +8,14 @@ namespace OfficeTracker.Application.Calendar;
 /// <param name="Date">The date.</param>
 /// <param name="Kind">Whether the day can be marked.</param>
 /// <param name="Status">The marked status; <see cref="DayStatus.Home"/> when unmarked.</param>
-/// <param name="HolidayName">Name of the holiday on this date, if any.</param>
+/// <param name="HolidayNames">Names of the holiday on this date in each language, or null when it is no holiday.</param>
 /// <param name="IsToday">True for today.</param>
 /// <param name="IsPast">True for days before today.</param>
 public sealed record CalendarDay(
     DateOnly Date,
     DayKind Kind,
     DayStatus Status,
-    string? HolidayName,
+    IReadOnlyList<HolidayName>? HolidayNames,
     bool IsToday,
     bool IsPast)
 {

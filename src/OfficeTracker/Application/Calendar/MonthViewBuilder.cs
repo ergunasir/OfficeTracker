@@ -53,7 +53,7 @@ public static class MonthViewBuilder
                 date,
                 KindOf(date, holiday, settings),
                 status,
-                holiday?.Name,
+                holiday?.Names,
                 date == today,
                 date < today);
         }

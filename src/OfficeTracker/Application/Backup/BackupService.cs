@@ -19,7 +19,10 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
     public const string FormatName = "officetracker-backup";
 
     /// <summary>Layout version this app writes and reads.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
+
+    /// <summary>The oldest layout still read. Version 1 had one name per holiday, in Turkish.</summary>
+    public const int OldestVersion = 1;
 
     /// <summary>Largest file accepted for restore: far above a lifetime of entries.</summary>
     public const long MaxFileBytes = 1024 * 1024;
@@ -81,7 +84,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
                 settings.ExcludeAnnualLeaveFromBase,
                 settings.ExcludeSickLeaveFromBase,
                 settings.TrackingStartDate),
-            [.. holidays.OrderBy(h => h.Date).Select(h => new BackupHoliday(h.Date, h.Name, h.IsHalfDay, h.IsProvisional))],
+            [.. holidays.OrderBy(h => h.Date).Select(ToBackup)],
             [.. entries.OrderBy(e => e.Date).Select(e => new BackupEntry(e.Date, e.Status, e.Note))]);
     }
 
@@ -106,7 +109,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
         };
 
         var restored = document.Holidays
-            .Select(h => new PublicHoliday { Date = h.Date, Name = h.Name.Trim(), IsHalfDay = h.IsHalfDay, IsProvisional = h.IsProvisional })
+            .Select(h => new PublicHoliday { Date = h.Date, Names = NamesOf(h), IsHalfDay = h.IsHalfDay, IsProvisional = h.IsProvisional })
             .ToList();
         var holidays = HolidayCatalogSync.ForRestore(restored, HolidayCatalog.Entries);
 
@@ -126,7 +129,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             throw new BackupException(BackupError.UnknownFormat);
         }
 
-        if (document.Version != CurrentVersion)
+        if (document.Version is < OldestVersion or > CurrentVersion)
         {
             throw new BackupException(BackupError.UnsupportedVersion);
         }
@@ -149,7 +152,7 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
 
             foreach (var holiday in document.Holidays)
             {
-                SettingsService.Validate(new PublicHoliday { Date = holiday.Date, Name = holiday.Name?.Trim() ?? string.Empty });
+                SettingsService.Validate(new PublicHoliday { Date = holiday.Date, Names = NamesOf(holiday) });
             }
         }
         catch (SettingsValidationException ex)
@@ -167,6 +170,19 @@ public sealed class BackupService(ITrackerRepository repository, TimeProvider ti
             throw new BackupException(BackupError.DuplicateDate);
         }
     }
+
+    private static BackupHoliday ToBackup(PublicHoliday holiday)
+    {
+        var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        holiday.Names.ForEach(n => names[n.Language] = n.Name);
+        return new BackupHoliday(holiday.Date, names, holiday.IsHalfDay, holiday.IsProvisional);
+    }
+
+    // Version 1 files carry one Turkish name per holiday; later ones one name per language.
+    private static List<HolidayName> NamesOf(BackupHoliday holiday) =>
+        SettingsService.CleanNames(holiday.Names is { } names
+            ? names.Select(n => new HolidayName(n.Key, n.Value ?? string.Empty))
+            : [new HolidayName(Languages.Turkish, holiday.Name ?? string.Empty)]);
 
     private static bool HasDuplicates(IEnumerable<DateOnly> dates)
     {

@@ -68,11 +68,16 @@ The UI ships in English and Turkish. The language comes from the `TR | EN` switc
 cookie), otherwise from the browser's `Accept-Language`, falling back to English.
 
 - Strings: `src/OfficeTracker/Resources/SharedResource.resx` (English) and `SharedResource.<culture>.resx`
-- Add a language: add `SharedResource.<culture>.resx`, then add the culture to `Localization/Cultures.cs`
-  and to `SatelliteResourceLanguages` in the project file
+- Add a language: add `SharedResource.<culture>.resx`, then add the culture to `Domain/Languages.cs`
+  and to `SatelliteResourceLanguages` in the project file; give the catalog names in `OfficialNames` a
+  name in the new language too
 - `LocalizationTests` fail when a key is missing in any language, placeholders differ, or code uses an unknown key
 
-Holiday names are data, not UI text, and are shown as stored.
+Holiday names are data, stored once per language (`public_holiday_names`). The built-in holidays come
+with every language filled in; for your own holidays the settings page has one name field per language,
+and at least one is required. A page shows the name in its language, else the English name, else the
+one name there is; nothing is machine-translated. Backups (version 2) carry every name; version 1
+backups, which had a single name, are still restored and their names are read as Turkish.
 
 ## Migrations
 

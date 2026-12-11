@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using OfficeTracker.Domain;
 
 namespace OfficeTracker.Localization;
 
@@ -8,9 +9,9 @@ namespace OfficeTracker.Localization;
 /// </summary>
 public static class Cultures
 {
-    public const string Default = "en";
+    public const string Default = Languages.Default;
 
-    public static readonly IReadOnlyList<string> Supported = ["en", "tr"];
+    public static IReadOnlyList<string> Supported => Languages.Supported;
 
     /// <summary>
     /// Returns whether the URL is a path on this site, using the same rules as ASP.NET Core's
@@ -25,8 +26,7 @@ public static class Cultures
         && (url.Length == 1 || (url[1] != '/' && url[1] != '\\'))
         && !url.Any(char.IsControl);
 
-    public static bool IsSupported(string? culture) =>
-        culture is not null && Supported.Contains(culture, StringComparer.OrdinalIgnoreCase);
+    public static bool IsSupported(string? culture) => Languages.IsSupported(culture);
 
     /// <summary>
     /// Uses the culture cookie first, then the browser's Accept-Language header.

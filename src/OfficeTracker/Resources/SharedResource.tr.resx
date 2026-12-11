@@ -333,8 +333,14 @@
   <data name="Holidays.Date" xml:space="preserve">
     <value>Tarih</value>
   </data>
-  <data name="Holidays.Name" xml:space="preserve">
-    <value>Ad</value>
+  <data name="Holidays.NameIn" xml:space="preserve">
+    <value>Ad ({0})</value>
+  </data>
+  <data name="Holidays.NamesHint" xml:space="preserve">
+    <value>En az bir dili doldur. Boş kalan dilde İngilizce ad, o da yoksa girdiğin ad gösterilir.</value>
+  </data>
+  <data name="Holidays.MissingName" xml:space="preserve">
+    <value>{0} adı yok</value>
   </data>
   <data name="Holidays.IsHalfDay" xml:space="preserve">
     <value>Yarım gün (arife)</value>
@@ -358,10 +364,13 @@
     <value>Tolerans 0 ya da daha büyük, 1'den küçük olmalı.</value>
   </data>
   <data name="SettingsError.HolidayNameRequired" xml:space="preserve">
-    <value>Bir ad gir.</value>
+    <value>En az bir dilde ad gir.</value>
   </data>
   <data name="SettingsError.HolidayNameTooLong" xml:space="preserve">
-    <value>Ad en fazla 100 karakter olabilir.</value>
+    <value>Her ad en fazla 100 karakter olabilir.</value>
+  </data>
+  <data name="SettingsError.HolidayLanguageInvalid" xml:space="preserve">
+    <value>Tatil adları uygulamanın dillerinde olmalı; her dil için tek ad.</value>
   </data>
   <data name="SettingsError.HolidayDateTaken" xml:space="preserve">
     <value>O tarihte zaten bir tatil var.</value>

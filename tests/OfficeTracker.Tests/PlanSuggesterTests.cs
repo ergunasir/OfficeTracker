@@ -10,7 +10,7 @@ public sealed class PlanSuggesterTests
 
     private static readonly PublicHoliday[] January2027Holidays =
     [
-        new() { Date = new(2027, 1, 1), Name = "Yılbaşı" },
+        new() { Date = new(2027, 1, 1), Names = [new("tr", "Yılbaşı")] },
     ];
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class PlanSuggesterTests
             Office(new(2026, 12, 21)), Office(new(2026, 12, 22)),
             new() { Date = new(2026, 12, 28), Status = DayStatus.AnnualLeave },
         ];
-        PublicHoliday[] holidays = [new() { Date = new(2026, 12, 29), Name = "Test Arifesi", IsHalfDay = true }];
+        PublicHoliday[] holidays = [new() { Date = new(2026, 12, 29), Names = [new("tr", "Test Arifesi")], IsHalfDay = true }];
 
         var picks = Suggest(2026, 12, entries, holidays, new(2026, 12, 7));
 
@@ -97,10 +97,10 @@ public sealed class PlanSuggesterTests
     {
         PublicHoliday[] holidays =
         [
-            new() { Date = new(2026, 10, 28), Name = "Cumhuriyet Bayramı Arifesi", IsHalfDay = true },
-            new() { Date = new(2026, 10, 29), Name = "Cumhuriyet Bayramı" },
-            new() { Date = new(2027, 3, 8), Name = "Ramazan Bayramı Arifesi", IsHalfDay = true },
-            new() { Date = new(2027, 3, 9), Name = "Ramazan Bayramı 1. Gün" },
+            new() { Date = new(2026, 10, 28), Names = [new("tr", "Cumhuriyet Bayramı Arifesi")], IsHalfDay = true },
+            new() { Date = new(2026, 10, 29), Names = [new("tr", "Cumhuriyet Bayramı")] },
+            new() { Date = new(2027, 3, 8), Names = [new("tr", "Ramazan Bayramı Arifesi")], IsHalfDay = true },
+            new() { Date = new(2027, 3, 9), Names = [new("tr", "Ramazan Bayramı 1. Gün")] },
         ];
         DayEntry[] entries = [new() { Date = new(2026, 12, 10), Status = DayStatus.SickLeave }, Office(new(2026, 12, 11))];
         var settings = new TrackerSettings { TrackingStartDate = new(2026, 10, 1) };

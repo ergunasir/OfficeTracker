@@ -133,7 +133,7 @@
 
     private string Tooltip(CalendarDay day) => day switch
     {
-        { HolidayName: not null } => $"{Labels.LongDate(L, day.Date)} · {day.HolidayName}",
+        { HolidayNames: { } names } => $"{Labels.LongDate(L, day.Date)} · {Labels.HolidayName(names)}",
         _ when IsDefaultHome(day) => $"{Labels.LongDate(L, day.Date)} · {L["Calendar.DefaultHome"]}",
         _ => Labels.LongDate(L, day.Date),
     };

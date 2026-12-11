@@ -30,7 +30,11 @@
                 <li class="@(holiday.Date == _editing ? "editing" : null)">
                     <span class="date">@Labels.LongDate(L, holiday.Date)</span>
                     <span class="name">
-                        @holiday.Name
+                        @Labels.HolidayName(holiday.Names)
+                        @if (MissingLanguages(holiday) is { Count: > 0 } missing)
+                        {
+                            <span class="badge">@L["Holidays.MissingName", string.Join(", ", missing)]</span>
+                        }
                         @if (holiday.IsHalfDay)
                         {
                             <span class="badge">@L["Holidays.HalfDay"]</span>
@@ -64,11 +68,17 @@
                 <span>@L["Holidays.Date"]</span>
                 <input type="date" @bind="_date" />
             </label>
-            <label class="field grow">
-                <span>@L["Holidays.Name"]</span>
-                <input type="text" maxlength="@SettingsService.MaxHolidayNameLength" @bind="_name" />
-            </label>
         </div>
+        <div class="form-row">
+            @foreach (var language in Languages.Supported)
+            {
+                <label class="field grow">
+                    <span>@L["Holidays.NameIn", Labels.LanguageName(language)]</span>
+                    <input type="text" lang="@language" maxlength="@SettingsService.MaxHolidayNameLength" @bind="_names[language]" />
+                </label>
+            }
+        </div>
+        <p class="hint">@L["Holidays.NamesHint"]</p>
         <label class="check">
             <input type="checkbox" @bind="_halfDay" />
             <span>@L["Holidays.IsHalfDay"]</span>
@@ -96,7 +106,7 @@
     private DateOnly? _editing;
     private DateOnly? _confirmDelete;
     private DateOnly? _date;
-    private string _name = string.Empty;
+    private readonly Dictionary<string, string> _names = Languages.Supported.ToDictionary(l => l, _ => string.Empty);
     private bool _halfDay;
     private bool _provisional;
     private bool _saving;
@@ -117,7 +127,11 @@
     {
         _editing = holiday.Date;
         _date = holiday.Date;
-        _name = holiday.Name;
+        foreach (var language in Languages.Supported)
+        {
+            _names[language] = holiday.Names.Find(n => n.Language == language)?.Name ?? string.Empty;
+        }
+
         _halfDay = holiday.IsHalfDay;
         _provisional = holiday.IsProvisional;
         _notice = null;
@@ -127,7 +141,11 @@
     {
         _editing = null;
         _date = null;
-        _name = string.Empty;
+        foreach (var language in Languages.Supported)
+        {
+            _names[language] = string.Empty;
+        }
+
         _halfDay = false;
         _provisional = false;
     }
@@ -143,7 +161,13 @@
         _saving = true;
         try
         {
-            var holiday = new PublicHoliday { Date = date, Name = _name, IsHalfDay = _halfDay, IsProvisional = _provisional };
+            var holiday = new PublicHoliday
+            {
+                Date = date,
+                Names = [.. _names.Select(n => new HolidayName(n.Key, n.Value))],
+                IsHalfDay = _halfDay,
+                IsProvisional = _provisional,
+            };
             await SettingsService.SaveHolidayAsync(holiday, _editing);
             ResetForm();
             (_notice, _noticeIsError) = (L["Holidays.Saved"], false);
@@ -158,6 +182,9 @@
             _saving = false;
         }
     }
+
+    private static List<string> MissingLanguages(PublicHoliday holiday) =>
+        [.. Languages.Supported.Where(l => !holiday.Names.Exists(n => n.Language == l)).Select(l => l.ToUpperInvariant())];
 
     private async Task DeleteAsync(DateOnly date)
     {
