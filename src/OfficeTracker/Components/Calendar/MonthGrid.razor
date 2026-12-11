@@ -132,6 +132,8 @@
         _ when IsSuggested(day) => L["Calendar.Suggested"],
         DayKind.Holiday => L["Calendar.Holiday"],
         DayKind.HalfDayHoliday when day.Status == OfficeTracker.Domain.DayStatus.Home => L["Calendar.HalfDay"],
+        // Full holidays stay holidays before the tracking start, so a named untracked day is an eve.
+        DayKind.Untracked when day.HolidayNames is not null => L["Calendar.HalfDay"],
         DayKind.Untracked => string.Empty,
         _ when IsDefaultHome(day) => Labels.Status(L, day.Status),
         _ when day.Status == OfficeTracker.Domain.DayStatus.Home => string.Empty,

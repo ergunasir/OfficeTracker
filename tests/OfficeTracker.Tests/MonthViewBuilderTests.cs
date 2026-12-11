@@ -126,6 +126,7 @@ public sealed class MonthViewBuilderTests
 
         Assert.Equal(DayKind.Holiday, days[new(2026, 11, 3)].Kind);
         Assert.Equal(DayKind.Untracked, days[new(2026, 11, 4)].Kind);
+        Assert.Equal("Company eve", Assert.Single(days[new(2026, 11, 4)].HolidayNames!).Name);
     }
 
     [Fact]
