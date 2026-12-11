@@ -12,15 +12,37 @@
 @inject DayEntryService DayEntries
 @inject NavigationManager Navigation
 
+@{
+    // No month yet: the address is being redirected or answered with a 404, so there is nothing to draw.
+    if (_year == 0)
+    {
+        return;
+    }
+}
+
 <PageTitle>@L["App.Title"] · @Labels.Month(L, _year, _month)</PageTitle>
 
 <main class="shell">
     <header class="bar">
         <span class="brand">@L["App.Title"]</span>
         <nav class="month-nav" aria-label="@L["Nav.MonthSelection"]">
-            <a class="icon-btn" href="@MonthHref(-1)" aria-label="@L["Nav.PreviousMonth"]">‹</a>
+            @if (MonthLinks.Adjacent(_year, _month, -1, MonthViews.Today) is { } previous)
+            {
+                <a class="icon-btn" href="@previous" aria-label="@L["Nav.PreviousMonth"]">‹</a>
+            }
+            else
+            {
+                <span class="icon-btn" role="link" aria-disabled="true" aria-label="@L["Nav.PreviousMonth"]">‹</span>
+            }
             <h1>@Labels.Month(L, _year, _month)</h1>
-            <a class="icon-btn" href="@MonthHref(1)" aria-label="@L["Nav.NextMonth"]">›</a>
+            @if (MonthLinks.Adjacent(_year, _month, 1, MonthViews.Today) is { } next)
+            {
+                <a class="icon-btn" href="@next" aria-label="@L["Nav.NextMonth"]">›</a>
+            }
+            else
+            {
+                <span class="icon-btn" role="link" aria-disabled="true" aria-label="@L["Nav.NextMonth"]">›</span>
+            }
         </nav>
         <div class="actions">
             <a class="text-btn @(IsCurrentMonth ? "hidden" : null)" href="/">@L["Nav.Today"]</a>
@@ -96,15 +118,28 @@
     protected override async Task OnParametersSetAsync()
     {
         var today = MonthViews.Today;
-        var valid = Year is { } year && SupportedYears.Contains(year) && Month is >= 1 and <= 12;
-        _year = valid ? Year!.Value : today.Year;
-        _month = valid ? Month!.Value : today.Month;
-
-        // The current month is always shown at the bare root, so /2026/12 in December becomes /.
-        if (Year is not null && IsCurrentMonth)
+        if (Year is { } year && Month is { } month)
         {
-            Navigation.NavigateTo("/", replace: true);
-            return;
+            // A month the app does not show is a 404, like any other unknown address.
+            if (MonthLinks.Canonical(year, month, today) is not { } canonical)
+            {
+                Navigation.NotFound();
+                return;
+            }
+
+            // One address per month: the current month lives at /, others without leading zeros. The month
+            // is still drawn: after an in-app link the browser can already show the canonical address while
+            // this component sees the old one, and then the redirect changes nothing.
+            if (CurrentPath() != canonical)
+            {
+                Navigation.NavigateTo(canonical, replace: true);
+            }
+
+            (_year, _month) = (year, month);
+        }
+        else
+        {
+            (_year, _month) = (today.Year, today.Month);
         }
 
         _selected = null;
@@ -188,22 +223,20 @@
         try
         {
             await DayEntries.SetStatusAsync(_selected.Date, status);
-            _selected = null;
-            await LoadAsync();
         }
         catch (DayNotMarkableException ex)
         {
+            // The day changed since the calendar was drawn, e.g. it became a holiday. The picker closes so
+            // the message is not left behind the modal, and the reload shows the day as it is now.
             _error = Labels.Error(L, ex.Reason);
         }
         finally
         {
             _saving = false;
+            _selected = null;
+            await LoadAsync();
         }
     }
 
-    private string MonthHref(int offset)
-    {
-        var target = new DateOnly(_year, _month, 1).AddMonths(offset);
-        return MonthLinks.Href(target.Year, target.Month, MonthViews.Today);
-    }
+    private string CurrentPath() => "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
 }

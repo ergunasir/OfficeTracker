@@ -101,8 +101,11 @@ public sealed class SettingsService(ITrackerRepository repository)
     /// <param name="holiday">The holiday as entered.</param>
     /// <param name="previousDate">The date being edited, or null when adding.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <returns>A task that completes when the holiday is stored.</returns>
-    public async Task SaveHolidayAsync(PublicHoliday holiday, DateOnly? previousDate, CancellationToken cancellationToken = default)
+    /// <returns>
+    /// The status of a mark on that tracked day which the full-day holiday now keeps from counting, so the
+    /// user can be told; null when there is none.
+    /// </returns>
+    public async Task<DayStatus?> SaveHolidayAsync(PublicHoliday holiday, DateOnly? previousDate, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(holiday);
 
@@ -125,6 +128,15 @@ public sealed class SettingsService(ITrackerRepository repository)
         }
 
         await repository.SaveHolidayAsync(holiday, previousDate, cancellationToken);
+
+        if (holiday.IsHalfDay)
+        {
+            return null;
+        }
+
+        var settings = await repository.GetSettingsAsync(cancellationToken);
+        var entries = await repository.GetEntriesAsync(holiday.Date, holiday.Date, cancellationToken);
+        return holiday.Date >= settings.TrackingStartDate && entries.Count > 0 ? entries[0].Status : null;
     }
 
     public Task DeleteHolidayAsync(DateOnly day, CancellationToken cancellationToken = default) =>

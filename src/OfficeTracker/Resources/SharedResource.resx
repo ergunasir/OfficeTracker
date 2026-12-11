@@ -171,6 +171,9 @@
   <data name="Year.Completed" xml:space="preserve">
     <value>Completed</value>
   </data>
+  <data name="Year.WithPlans" xml:space="preserve">
+    <value>with plans</value>
+  </data>
   <data name="Year.NotTracked" xml:space="preserve">
     <value>No month of this year is tracked.</value>
   </data>
@@ -360,6 +363,9 @@
   <data name="Holidays.Saved" xml:space="preserve">
     <value>Holiday saved.</value>
   </data>
+  <data name="Holidays.SavedOverMark" xml:space="preserve">
+    <value>Holiday saved. The day was marked {0}; the mark is kept but does not count while the holiday is there.</value>
+  </data>
   <data name="Holidays.Deleted" xml:space="preserve">
     <value>Holiday deleted.</value>
   </data>
@@ -400,7 +406,19 @@
     <value>Restore from a backup</value>
   </data>
   <data name="Backup.Summary" xml:space="preserve">
-    <value>Backup from {0}: {1} marked days, {2} holidays.</value>
+    <value>Backup from {0}: {1}, {2}.</value>
+  </data>
+  <data name="Backup.MarkedDays.One" xml:space="preserve">
+    <value>1 marked day</value>
+  </data>
+  <data name="Backup.MarkedDays.Other" xml:space="preserve">
+    <value>{0} marked days</value>
+  </data>
+  <data name="Backup.Holidays.One" xml:space="preserve">
+    <value>1 holiday</value>
+  </data>
+  <data name="Backup.Holidays.Other" xml:space="preserve">
+    <value>{0} holidays</value>
   </data>
   <data name="Backup.Warning" xml:space="preserve">
     <value>Restoring replaces all current days, holidays and settings with this file and cannot be undone. Download your current data first so you can go back.</value>

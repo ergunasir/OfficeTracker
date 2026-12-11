@@ -171,6 +171,9 @@
   <data name="Year.Completed" xml:space="preserve">
     <value>Tamamlanan</value>
   </data>
+  <data name="Year.WithPlans" xml:space="preserve">
+    <value>planlarla</value>
+  </data>
   <data name="Year.NotTracked" xml:space="preserve">
     <value>Bu yılın hiçbir ayı takip edilmiyor.</value>
   </data>
@@ -360,6 +363,9 @@
   <data name="Holidays.Saved" xml:space="preserve">
     <value>Tatil kaydedildi.</value>
   </data>
+  <data name="Holidays.SavedOverMark" xml:space="preserve">
+    <value>Tatil kaydedildi. Bu gün {0} olarak işaretliydi; işaret saklanır ama tatil olduğu sürece sayılmaz.</value>
+  </data>
   <data name="Holidays.Deleted" xml:space="preserve">
     <value>Tatil silindi.</value>
   </data>
@@ -400,7 +406,19 @@
     <value>Yedekten geri yükle</value>
   </data>
   <data name="Backup.Summary" xml:space="preserve">
-    <value>{0} tarihli yedek: {1} işaretli gün, {2} tatil.</value>
+    <value>{0} tarihli yedek: {1}, {2}.</value>
+  </data>
+  <data name="Backup.MarkedDays.One" xml:space="preserve">
+    <value>1 işaretli gün</value>
+  </data>
+  <data name="Backup.MarkedDays.Other" xml:space="preserve">
+    <value>{0} işaretli gün</value>
+  </data>
+  <data name="Backup.Holidays.One" xml:space="preserve">
+    <value>1 tatil</value>
+  </data>
+  <data name="Backup.Holidays.Other" xml:space="preserve">
+    <value>{0} tatil</value>
   </data>
   <data name="Backup.Warning" xml:space="preserve">
     <value>Geri yükleme şu anki tüm günleri, tatilleri ve ayarları bu dosyadakilerle değiştirir ve geri alınamaz. Geri dönebilmek için önce mevcut verini indir.</value>

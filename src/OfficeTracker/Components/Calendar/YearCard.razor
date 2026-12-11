@@ -19,12 +19,12 @@
 
         <div class="progress" role="img"
              aria-label="@L["Ring.Label", Summary.AttendedDays, Summary.PlannedDays, Summary.Target]">
-            <span class="attended" style="width: @Width(Summary.AttendedRatio)"></span>
-            <span class="planned" style="width: @Width(Summary.ProjectedRatio - Summary.AttendedRatio)"></span>
+            <span class="attended" style="width: @Width(Summary.AttendedShare)"></span>
+            <span class="planned" style="width: @Width(Summary.ShareWithPlans - Summary.AttendedShare)"></span>
         </div>
         <p class="muted small">
-            @L["Year.Completed"] <strong>@Labels.Percent(Summary.AttendedRatio)</strong>
-            · @L["Summary.ProjectedRatio"] <strong>@Labels.Percent(Summary.ProjectedRatio)</strong>
+            @L["Year.Completed"] <strong>@Labels.Percent(Summary.AttendedShare)</strong>
+            · @L["Year.WithPlans"] <strong>@Labels.Percent(Summary.ShareWithPlans)</strong>
         </p>
     }
     else

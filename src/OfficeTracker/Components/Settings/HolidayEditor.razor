@@ -168,9 +168,10 @@
                 IsHalfDay = _halfDay,
                 IsProvisional = _provisional,
             };
-            await SettingsService.SaveHolidayAsync(holiday, _editing);
+            var hiddenMark = await SettingsService.SaveHolidayAsync(holiday, _editing);
             ResetForm();
-            (_notice, _noticeIsError) = (L["Holidays.Saved"], false);
+            _notice = hiddenMark is { } status ? L["Holidays.SavedOverMark", Labels.Status(L, status)] : L["Holidays.Saved"];
+            _noticeIsError = false;
             await ShowYearAsync(date.Year);
         }
         catch (SettingsValidationException ex)
