@@ -27,6 +27,7 @@
                     class="@CellCss(day)"
                     disabled="@(!day.CanBeMarked)"
                     title="@Tooltip(day)"
+                    aria-label="@OutsideLabel(day)"
                     @onclick="() => OnDaySelected.InvokeAsync(day)">
                 <span class="num">
                     @day.Date.Day
@@ -40,8 +41,9 @@
             </button>
         }
 
-        @* Office days marked in this row (plus suggested ones while suggesting), not a week number. *@
-        @if (week.Days.Any(d => d?.CanBeMarked == true))
+        @* Office days marked in this row (plus suggested ones while suggesting), not a week number; shown only
+           for rows with a day of this month that can count. *@
+        @if (week.Days.Any(d => d is { CanBeMarked: true, IsInMonth: true }))
         {
             var suggested = week.Days.Count(d => d is not null && Suggested?.Contains(d.Date) == true);
             var total = week.OfficeDays + suggested;
@@ -93,6 +95,11 @@
     private string CellCss(CalendarDay day)
     {
         var css = $"day {Labels.StatusCss(day.Status)}";
+        if (!day.IsInMonth)
+        {
+            css += " outside";
+        }
+
         css += day.Kind switch
         {
             DayKind.Holiday => " holiday",
@@ -139,6 +146,32 @@
         _ when day.Status == OfficeTracker.Domain.DayStatus.Home => string.Empty,
         _ => Labels.Status(L, day.Status),
     };
+
+    /// <summary>
+    /// A neighbouring month's day shows only its number, so its label names the full date with its year, any
+    /// holiday, the half day of a marked eve and the status. Null for this month's days.
+    /// </summary>
+    private string? OutsideLabel(CalendarDay day)
+    {
+        if (day.IsInMonth)
+        {
+            return null;
+        }
+
+        List<string> parts = [Labels.FullDate(L, day.Date)];
+        if (day.HolidayNames is { } names)
+        {
+            parts.Add(Labels.HolidayName(names));
+        }
+
+        if (day.Kind == DayKind.HalfDayHoliday && day.Status != OfficeTracker.Domain.DayStatus.Home)
+        {
+            parts.Add(L["Calendar.HalfDay"]);
+        }
+
+        parts.Add(IsDefaultHome(day) ? L["Calendar.DefaultHome"] : Tag(day));
+        return string.Join(" · ", parts.Where(p => p.Length > 0));
+    }
 
     private string Tooltip(CalendarDay day) => day switch
     {

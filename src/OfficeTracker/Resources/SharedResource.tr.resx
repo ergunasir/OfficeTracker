@@ -243,6 +243,9 @@
   <data name="Format.LongDate" xml:space="preserve">
     <value>d MMMM dddd</value>
   </data>
+  <data name="Format.FullDate" xml:space="preserve">
+    <value>d MMMM yyyy dddd</value>
+  </data>
   <data name="Format.Month" xml:space="preserve">
     <value>MMMM yyyy</value>
   </data>

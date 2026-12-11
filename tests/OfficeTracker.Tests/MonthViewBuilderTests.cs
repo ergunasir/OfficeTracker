@@ -1,3 +1,4 @@
+using System.Globalization;
 using OfficeTracker.Application.Calendar;
 using OfficeTracker.Domain;
 
@@ -8,16 +9,46 @@ public sealed class MonthViewBuilderTests
     private static readonly DateOnly December9 = new(2026, 12, 9);
 
     [Fact]
-    public void December2026_HasFiveRowsStartingOnTuesday()
+    public void December2026_HasFiveFullRowsFilledWithNeighbouringDays()
     {
         var view = MonthViewBuilder.Build(2026, 12, [], [], TestSettings.Create(), December9);
+        var days = view.Weeks.SelectMany(w => w.Days).ToList();
 
         Assert.Equal(5, view.Weeks.Count);
-        Assert.Null(view.Weeks[0].Days[0]);
-        Assert.Equal(new DateOnly(2026, 12, 1), view.Weeks[0].Days[1]!.Date);
-        Assert.Equal(new DateOnly(2026, 12, 31), view.Weeks[4].Days[3]!.Date);
-        Assert.Null(view.Weeks[4].Days[4]);
-        Assert.Equal(23, view.Weeks.SelectMany(w => w.Days).Count(d => d is not null));
+        Assert.All(days, d => Assert.NotNull(d));
+        Assert.Equal((new DateOnly(2026, 11, 30), false), (days[0]!.Date, days[0]!.IsInMonth));
+        Assert.Equal((new DateOnly(2026, 12, 1), true), (days[1]!.Date, days[1]!.IsInMonth));
+        Assert.Equal((new DateOnly(2026, 12, 31), true), (days[^2]!.Date, days[^2]!.IsInMonth));
+        Assert.Equal((new DateOnly(2027, 1, 1), false), (days[^1]!.Date, days[^1]!.IsInMonth));
+        Assert.Equal(23, days.Count(d => d!.IsInMonth));
+    }
+
+    [Theory]
+    [InlineData(2026, 8, "2026-08-03", "2026-09-04")] // Starts on a Saturday, ends on a Monday.
+    [InlineData(2027, 1, "2026-12-28", "2027-01-29")] // Ends on a Sunday.
+    [InlineData(2000, 1, "2000-01-03", "2000-02-04")] // The supported years start on a Saturday …
+    [InlineData(2100, 12, "2100-11-29", "2100-12-31")] // … and end on a Friday, so the grid never leaves them.
+    public void GridRange_RunsFromTheFirstRowsMondayToTheLastRowsFriday(int year, int month, string first, string last) =>
+        Assert.Equal((DateOnly.Parse(first, CultureInfo.InvariantCulture), DateOnly.Parse(last, CultureInfo.InvariantCulture)), MonthViewBuilder.GridRange(year, month));
+
+    [Fact]
+    public void NeighbouringDays_ShowTheirOwnDataButDoNotCountTowardsTheMonth()
+    {
+        DayEntry[] entries =
+        [
+            new() { Date = new(2026, 11, 30), Status = DayStatus.Office },
+            new() { Date = new(2026, 12, 1), Status = DayStatus.Office },
+        ];
+        PublicHoliday[] holidays = [new() { Date = new(2027, 1, 1), Names = [new("en", "New Year's Day")] }];
+
+        var view = MonthViewBuilder.Build(2026, 12, entries, holidays, TestSettings.Create(), December9);
+        var days = Days(view);
+
+        Assert.Equal(DayStatus.Office, days[new(2026, 11, 30)].Status);
+        Assert.True(days[new(2026, 11, 30)].CanBeMarked);
+        Assert.Equal(DayKind.Holiday, days[new(2027, 1, 1)].Kind);
+        Assert.Equal(1, view.Weeks[0].OfficeDays);
+        Assert.Equal(1, view.Summary.AttendedDays);
     }
 
     [Fact]
@@ -63,7 +94,7 @@ public sealed class MonthViewBuilderTests
     public void November2026_DaysBeforeTrackingStartAreUntracked()
     {
         var view = MonthViewBuilder.Build(2026, 11, [], [], TestSettings.Create(), December9);
-        var days = view.Weeks.SelectMany(w => w.Days).OfType<CalendarDay>().ToList();
+        var days = view.Weeks.SelectMany(w => w.Days).OfType<CalendarDay>().Where(d => d.IsInMonth).ToList();
 
         Assert.Equal(new DateOnly(2026, 11, 2), view.Weeks[0].Days[0]!.Date);
         Assert.All(days.Where(d => d.Date.Day < 16), d => Assert.Equal(DayKind.Untracked, d.Kind));

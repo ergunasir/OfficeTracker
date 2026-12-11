@@ -27,13 +27,12 @@ public static class MonthViewBuilder
 
         var holidaysByDate = holidays.ToDictionary(h => h.Date);
         var entriesByDate = entries.ToDictionary(e => e.Date);
-        var firstDay = new DateOnly(year, month, 1);
-        var lastDay = firstDay.AddMonths(1).AddDays(-1);
+        var (gridStart, gridEnd) = GridRange(year, month);
 
         var weeks = new List<CalendarWeek>();
         CalendarDay?[]? row = null;
 
-        for (var date = firstDay; date <= lastDay; date = date.AddDays(1))
+        for (var date = gridStart; date <= gridEnd; date = date.AddDays(1))
         {
             var slot = WeekdaySlot(date);
             if (slot is null)
@@ -61,11 +60,39 @@ public static class MonthViewBuilder
                 status,
                 holiday?.Names,
                 date == today,
-                date < today);
+                date < today,
+                date.Year == year && date.Month == month);
         }
 
         AddRow(weeks, row);
         return new MonthView(summary, weeks);
+    }
+
+    /// <summary>
+    /// Returns the days the month grid shows: from the Monday of the first row to the Friday of the last,
+    /// so the first and last rows are filled with days of the neighbouring months.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month, 1–12.</param>
+    /// <returns>The first and last day of the grid.</returns>
+    public static (DateOnly First, DateOnly Last) GridRange(int year, int month)
+    {
+        var firstDay = new DateOnly(year, month, 1);
+        var lastDay = firstDay.AddMonths(1).AddDays(-1);
+
+        // A month that starts on a weekend starts its grid on the following Monday, and one that ends on
+        // a weekend ends it on the Friday before.
+        while (WeekdaySlot(firstDay) is null)
+        {
+            firstDay = firstDay.AddDays(1);
+        }
+
+        while (WeekdaySlot(lastDay) is null)
+        {
+            lastDay = lastDay.AddDays(-1);
+        }
+
+        return (firstDay.AddDays(-WeekdaySlot(firstDay)!.Value), lastDay.AddDays(4 - WeekdaySlot(lastDay)!.Value));
     }
 
     /// <summary>
@@ -98,7 +125,7 @@ public static class MonthViewBuilder
 
         var anyDay = row.First(d => d is not null)!.Date;
         var isoWeek = ISOWeek.GetWeekOfYear(anyDay.ToDateTime(TimeOnly.MinValue));
-        var officeDays = row.Count(d => d is { Status: DayStatus.Office, CanBeMarked: true });
+        var officeDays = row.Count(d => d is { Status: DayStatus.Office, CanBeMarked: true, IsInMonth: true });
         weeks.Add(new CalendarWeek(row, weeks.Count + 1, isoWeek, officeDays));
     }
 }
