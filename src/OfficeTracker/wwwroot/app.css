@@ -73,6 +73,22 @@ body {
 
 .muted { color: var(--muted); }
 
+/* Navigation moves focus to the page heading for screen readers; it is not a control, so no ring. */
+h1:focus { outline: none; }
+
+/* Hidden from view but still reachable by keyboard and screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -86,6 +102,8 @@ body {
   color: var(--office);
   min-width: 80px;
 }
+
+a.brand { text-decoration: none; }
 
 .month-nav {
   display: flex;
@@ -164,6 +182,9 @@ button.text-btn:disabled { opacity: 0.5; cursor: default; }
   .bar { flex-wrap: wrap; row-gap: 10px; }
   .bar .actions { margin-left: auto; }
   .bar .month-nav { order: 1; flex-basis: 100%; justify-content: center; }
+
+  /* On pages with only the app name and the language switch there is room for the name. */
+  .brand-bar .brand { display: inline; }
 }
 
 #blazor-error-ui {
@@ -278,7 +299,10 @@ button.link {
 button.link.danger { color: var(--bad); }
 
 .holiday-form { margin-top: 8px; padding-top: 4px; }
-.backup input[type="file"] { font-size: 0.85rem; color: var(--muted); }
+.file-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn:has(input:focus-visible) { outline: 2px solid var(--office); outline-offset: 2px; }
+.file-name { min-width: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
 .restore { margin-top: 12px; }
 
 @media (max-width: 900px) {

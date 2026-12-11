@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Diagnostics
+
+@* The top bar of pages outside the calendar and settings: the app name leads home, and the language can be switched. *@
+<header class="bar brand-bar">
+    <a class="brand" href="/">@L["App.Title"]</a>
+    <div class="actions">
+        <LanguageSwitcher ReturnPath="@OriginalPath" />
+    </div>
+</header>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    // A 404 is rendered by re-executing the request at /not-found; switching language returns to the
+    // address that was asked for, not to that internal one.
+    private string? OriginalPath =>
+        HttpContext?.Features.Get<IStatusCodeReExecuteFeature>() is { } original
+            ? original.OriginalPath + original.OriginalQueryString
+            : null;
+}

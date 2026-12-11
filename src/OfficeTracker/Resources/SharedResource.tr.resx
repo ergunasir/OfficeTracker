@@ -67,7 +67,7 @@
     <value>Ofis</value>
   </data>
   <data name="Calendar.WeekOfficeHint" xml:space="preserve">
-    <value>O hafta işaretlenen ofis günü sayısı</value>
+    <value>O hafta, bu ay içinde işaretlenen ofis günü sayısı</value>
   </data>
   <data name="Calendar.WeekDays.One" xml:space="preserve">
     <value>gün</value>
@@ -76,10 +76,10 @@
     <value>gün</value>
   </data>
   <data name="Calendar.WeekTotal.One" xml:space="preserve">
-    <value>Bu hafta 1 ofis günü</value>
+    <value>Bu hafta, bu ay içinde 1 ofis günü</value>
   </data>
   <data name="Calendar.WeekTotal.Other" xml:space="preserve">
-    <value>Bu hafta {0} ofis günü</value>
+    <value>Bu hafta, bu ay içinde {0} ofis günü</value>
   </data>
   <data name="Calendar.Holiday" xml:space="preserve">
     <value>Tatil</value>
@@ -407,6 +407,12 @@
   </data>
   <data name="Backup.Restore" xml:space="preserve">
     <value>Yedekten geri yükle</value>
+  </data>
+  <data name="Backup.ChooseFile" xml:space="preserve">
+    <value>Yedek dosyası seç</value>
+  </data>
+  <data name="Backup.NoFile" xml:space="preserve">
+    <value>Dosya seçilmedi</value>
   </data>
   <data name="Backup.Summary" xml:space="preserve">
     <value>{0} tarihli yedek: {1}, {2}.</value>
