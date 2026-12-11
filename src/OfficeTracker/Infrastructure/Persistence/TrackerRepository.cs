@@ -49,9 +49,9 @@ internal sealed class TrackerRepository(IDbContextFactory<OfficeTrackerDbContext
             {
                 await db.Database.ExecuteSqlInterpolatedAsync(
                     $"""
-                    INSERT INTO day_entries (date, status, note)
-                    VALUES ({date}, {status.ToString()}, NULL)
-                    ON CONFLICT (date) DO UPDATE SET status = EXCLUDED.status, note = NULL
+                    INSERT INTO day_entries (date, status)
+                    VALUES ({date}, {status.ToString()})
+                    ON CONFLICT (date) DO UPDATE SET status = EXCLUDED.status
                     """,
                     cancellationToken);
             }

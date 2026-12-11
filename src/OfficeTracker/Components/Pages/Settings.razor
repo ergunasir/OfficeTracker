@@ -14,9 +14,14 @@
 
     <AppErrorBoundary>
         <div class="settings-layout">
-            <RulesForm />
-            <HolidayEditor />
-            <BackupPanel />
+            @* A new key after a restore recreates the panels, so they show the restored data. Sibling keys must differ. *@
+            <RulesForm @key="@($"rules-{_dataVersion}")" />
+            <HolidayEditor @key="@($"holidays-{_dataVersion}")" />
+            <BackupPanel OnRestored="() => _dataVersion++" />
         </div>
     </AppErrorBoundary>
 </main>
+
+@code {
+    private int _dataVersion;
+}

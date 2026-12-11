@@ -11,13 +11,13 @@
         <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
             <label class="field">
                 <span>@L["Rules.Ratio"]</span>
-                <input type="number" min="1" max="100" step="0.1" @bind="_ratioPercent" />
+                <input type="text" inputmode="decimal" autocomplete="off" @bind="_ratioText" />
                 <small class="hint">@L["Rules.RatioHint"]</small>
             </label>
 
             <label class="field">
                 <span>@L["Rules.Tolerance"]</span>
-                <input type="number" min="0" max="0.99" step="0.01" @bind="_tolerance" />
+                <input type="text" inputmode="decimal" autocomplete="off" @bind="_toleranceText" />
                 <small class="hint">@L["Rules.ToleranceHint"]</small>
             </label>
 
@@ -53,41 +53,57 @@
 @code {
     private bool _loaded;
     private bool _saving;
-    private decimal _ratioPercent;
-    private decimal _tolerance;
+    private string _ratioText = string.Empty;
+    private string _toleranceText = string.Empty;
     private bool _excludeLeave;
     private bool _excludeSick;
-    private DateOnly _start;
+    private DateOnly? _start;
     private string? _notice;
     private bool _noticeIsError;
 
     protected override async Task OnInitializedAsync()
     {
         var settings = await SettingsService.GetSettingsAsync();
-        _ratioPercent = TrimZeros(settings.OfficeRatio * 100m);
-        _tolerance = TrimZeros(settings.RoundingTolerance);
+        _ratioText = DecimalInput.Format(settings.OfficeRatio * 100m, CultureInfo.CurrentCulture);
+        _toleranceText = DecimalInput.Format(settings.RoundingTolerance, CultureInfo.CurrentCulture);
         _excludeLeave = settings.ExcludeAnnualLeaveFromBase;
         _excludeSick = settings.ExcludeSickLeaveFromBase;
         _start = settings.TrackingStartDate;
         _loaded = true;
     }
 
-    // The database keeps three decimals (0.350); show 35 and 0.1 instead of 35.000 and 0.100.
-    private static decimal TrimZeros(decimal value) =>
-        decimal.Parse(value.ToString("0.###", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-
     private async Task SaveAsync()
     {
+        // Nothing is rounded or defaulted here: an empty or unreadable field is an error, and the
+        // service rejects values the database could not store exactly.
+        if (!DecimalInput.TryParse(_ratioText, CultureInfo.CurrentCulture, out var ratioPercent))
+        {
+            (_notice, _noticeIsError) = (L["Rules.NumberRequired", L["Rules.Ratio"]], true);
+            return;
+        }
+
+        if (!DecimalInput.TryParse(_toleranceText, CultureInfo.CurrentCulture, out var tolerance))
+        {
+            (_notice, _noticeIsError) = (L["Rules.NumberRequired", L["Rules.Tolerance"]], true);
+            return;
+        }
+
+        if (_start is not { } start)
+        {
+            (_notice, _noticeIsError) = (L["Rules.StartRequired"], true);
+            return;
+        }
+
         _saving = true;
         try
         {
             await SettingsService.SaveSettingsAsync(new TrackerSettings
             {
-                OfficeRatio = Math.Round(_ratioPercent / 100m, 3),
-                RoundingTolerance = Math.Round(_tolerance, 3),
+                OfficeRatio = ratioPercent / 100m,
+                RoundingTolerance = tolerance,
                 ExcludeAnnualLeaveFromBase = _excludeLeave,
                 ExcludeSickLeaveFromBase = _excludeSick,
-                TrackingStartDate = _start,
+                TrackingStartDate = start,
             });
             (_notice, _noticeIsError) = (L["Settings.Saved"], false);
         }

@@ -12,6 +12,5 @@ internal sealed class DayEntryConfiguration : IEntityTypeConfiguration<DayEntry>
         builder.HasKey(e => e.Date);
         builder.Property(e => e.Date).HasColumnName("date");
         builder.Property(e => e.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(16);
-        builder.Property(e => e.Note).HasColumnName("note").HasMaxLength(200);
     }
 }
