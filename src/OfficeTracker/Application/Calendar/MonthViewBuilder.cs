@@ -42,7 +42,7 @@ public static class MonthViewBuilder
 
             if (row is null || slot == 0)
             {
-                AddRow(weeks, row);
+                AddRow(weeks, row, today);
                 row = new CalendarDay?[WeekdaysPerRow];
             }
 
@@ -64,7 +64,7 @@ public static class MonthViewBuilder
                 date.Year == year && date.Month == month);
         }
 
-        AddRow(weeks, row);
+        AddRow(weeks, row, today);
         return new MonthView(summary, weeks);
     }
 
@@ -116,7 +116,7 @@ public static class MonthViewBuilder
             _ => DayKind.Workday,
         };
 
-    private static void AddRow(List<CalendarWeek> weeks, CalendarDay?[]? row)
+    private static void AddRow(List<CalendarWeek> weeks, CalendarDay?[]? row, DateOnly today)
     {
         if (row is null)
         {
@@ -126,6 +126,10 @@ public static class MonthViewBuilder
         var anyDay = row.First(d => d is not null)!.Date;
         var isoWeek = ISOWeek.GetWeekOfYear(anyDay.ToDateTime(TimeOnly.MinValue));
         var officeDays = row.Count(d => d is { Status: DayStatus.Office, CanBeMarked: true, IsInMonth: true });
-        weeks.Add(new CalendarWeek(row, weeks.Count + 1, isoWeek, officeDays));
+
+        // The row's week runs Monday to Sunday, so on a weekend the week just ending stays the current one.
+        var monday = anyDay.AddDays(-WeekdaySlot(anyDay)!.Value);
+        var isCurrent = today >= monday && today <= monday.AddDays(6);
+        weeks.Add(new CalendarWeek(row, weeks.Count + 1, isoWeek, officeDays, isCurrent));
     }
 }

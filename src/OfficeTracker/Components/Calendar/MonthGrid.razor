@@ -11,7 +11,13 @@
 
     @foreach (var week in Weeks)
     {
-        <div class="week-no" title="@L["Calendar.WeekNumberTitle", week.Index, week.IsoWeek]">
+        @if (week.IsCurrent)
+        {
+            @* A band behind the whole row (header is grid row 1); positioned, so it takes no grid cell, and its end line is given because a positioned item's auto end is the grid's edge. *@
+            <div class="current-week" style="grid-row: @(week.Index + 1) / span 1" aria-hidden="true"></div>
+        }
+
+        <div class="week-no @(week.IsCurrent ? "current" : null)" title="@L["Calendar.WeekNumberTitle", week.Index, week.IsoWeek]">
             <span class="index">@week.Index</span>
             <span class="iso">@week.IsoWeek</span>
         </div>
